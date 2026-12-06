@@ -298,6 +298,14 @@ button.ovr{width:100%;border:0;background:none;text-align:left;font:inherit;colo
 button.ovr:active{opacity:.6}
 .ovr .chev-r{width:16px;height:16px}
 .qr-amt{margin-bottom:12px}
+.adj{padding:14px 16px 0}
+.adj-h{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--ux-ink-3)}
+.adj-add{border:0;background:var(--ux-accent-soft);color:var(--ux-accent);height:32px;padding:0 12px;border-radius:10px;font-size:13px;font-weight:750;letter-spacing:0;text-transform:none}
+.adj-row{display:grid;grid-template-columns:48px 1fr 44px;gap:8px;margin-top:10px}
+.adj-row .adj-l{grid-column:1/-1;font-size:16px;font-weight:600}
+.sgn{height:48px;border:0;border-radius:13px;background:color-mix(in srgb,var(--ux-mint) 15%,transparent);color:var(--ux-mint);font-size:22px;font-weight:800}
+.sgn.neg{background:color-mix(in srgb,var(--ux-danger) 13%,transparent);color:var(--ux-danger)}
+.adj-row .ib{width:44px;height:48px}
 /* chống zoom khi chạm 2 lần / chụm tay trên iOS */
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,label,.card,.tabs,.mstep{touch-action:manipulation;-webkit-user-select:none;user-select:none}
@@ -603,7 +611,7 @@ function rollDigits(str){
 let curMonth = '', S = null;
 let paid = [false,false,false,false], paidAt = [null,null,null,null];
 const blank = () => ({elecCost:0,waterCost:0,totE:0,totW:0,internet:defInternet(),netReal:0,
-  r:ROOMS.map(()=>({oe:0,ne:null,ow:0,nw:null}))});
+  r:ROOMS.map(()=>({oe:0,ne:null,ow:0,nw:null,adj:[]}))});
 let M = blank();
 
 function loadMonth(){
@@ -614,12 +622,12 @@ function loadMonth(){
     M.elecCost = num(rec.totalElecCost); M.waterCost = num(rec.totalWaterCost); M.totE = num(rec.totalElecUnits); M.totW = num(rec.totalWaterUnits);
     M.netReal = num(rec.internetReal); M.internet = num(rec.internetCost) || defInternet();
     ROOMS.forEach((n,i)=>{ const r=(rec.rooms||[]).find(x=>x.name===n)||{};
-      M.r[i] = {oe:r.oldElec||0, ne:r.newElec||null, ow:r.oldWater||0, nw:r.newWater||null};
+      M.r[i] = {oe:r.oldElec||0, ne:r.newElec||null, ow:r.oldWater||0, nw:r.newWater||null, adj:(r.extras||[]).map(x=>({label:String(x.label||''),amt:Number(x.amount)||0}))};
       paid[i]=r.paymentStatus==='paid'; paidAt[i]=paid[i]?(r.paidAt||null):null; });
   } else {
     const prev = Object.keys(h).filter(k=>k<curMonth).sort().pop(), p = prev ? h[prev] : null;
     ROOMS.forEach((n,i)=>{ const r = p ? (p.rooms||[]).find(x=>x.name===n) : null;
-      M.r[i] = {oe:r?r.newElec:0, ne:null, ow:r?r.newWater:0, nw:null}; paid[i]=false; paidAt[i]=null; });
+      M.r[i] = {oe:r?r.newElec:0, ne:null, ow:r?r.newWater:0, nw:null, adj:[]}; paid[i]=false; paidAt[i]=null; });
   }
   syncInputs(); calc();
 }
@@ -631,7 +639,7 @@ function buildRec(){
   return { month:curMonth, totalElecCost:fmt(M.elecCost), totalWaterCost:fmt(M.waterCost), internetCost:fmt(M.internet),
     totalElecUnits: M.totE?fmt(M.totE):'', totalWaterUnits: M.totW?fmt(M.totW):'', internetReal: M.netReal?fmt(M.netReal):'',
     rooms:S.rooms.map((r,i)=>({name:r.name,oldElec:r.oldElec,newElec:r.newElec,oldWater:r.oldWater,newWater:r.newWater,
-      elecUsed:r.elecUsed,waterUsed:r.waterUsed,roundedCost:fmt(r.total)+' đ',paymentStatus:paid[i]?'paid':'unpaid',...(paid[i]&&paidAt[i]?{paidAt:paidAt[i]}:{})})),
+      elecUsed:r.elecUsed,waterUsed:r.waterUsed,roundedCost:fmt(r.total)+' đ',extras:M.r[i].adj.filter(x=>x.amt).map(x=>({label:x.label,amount:x.amt})),paymentStatus:paid[i]?'paid':'unpaid',...(paid[i]&&paidAt[i]?{paidAt:paidAt[i]}:{})})),
     sumElecUsed:fmt(S.sE)+' số', unitPriceElec:fmt(S.uE)+' đ', sumWaterUsed:fmt(S.sW)+' khối', unitPriceWater:fmt(S.uW)+' đ', grandTotal:fmt(S.grand)+' đ' };
 }
 
@@ -652,9 +660,9 @@ function calc(){
   const uE = ceilTo(divE ? M.elecCost/divE : 0, ROUND_ELEC), uW = ceilTo(divW ? M.waterCost/divW : 0, ROUND_WATER);
   let grand = 0;
   const rs = used.map((u,i)=>{
-    const ce=u.e*uE, cw=u.w*uW, total=ceilTo(ce+cw+M.internet, ROUND_ROOM); grand += total;
+    const adj=M.r[i].adj.filter(x=>x.amt), adjSum=adj.reduce((a,x)=>a+x.amt,0), ce=u.e*uE, cw=u.w*uW, total=Math.max(0,ceilTo(ce+cw+M.internet+adjSum, ROUND_ROOM)); grand += total;
     const r = M.r[i];
-    return {name:ROOMS[i],oldElec:r.oe,newElec:r.ne||0,oldWater:r.ow,newWater:r.nw||0,elecUsed:u.e,waterUsed:u.w,elecCost:ce,waterCost:cw,total,neg:u.neg,any:u.any,ok:u.ok};
+    return {name:ROOMS[i],oldElec:r.oe,newElec:r.ne||0,oldWater:r.ow,newWater:r.nw||0,elecUsed:u.e,waterUsed:u.w,elecCost:ce,waterCost:cw,adj,adjSum,total,neg:u.neg,any:u.any,ok:u.ok};
   });
   S = {ready,miss,sE,sW,uE,uW,grand,margin:grand-M.elecCost-M.waterCost-M.netReal,rooms:rs};
   render();
@@ -672,7 +680,28 @@ function link(id, get, set){
   const el = $(id); links.push([el, get]);
   el.addEventListener('input', ()=>{ const n = num(el.value); el.value = n ? fmt(n) : ''; set(n, el.value === ''); changed(); });
 }
-function syncInputs(){ links.forEach(([el,get])=>{ const v = get(); el.value = v ? fmt(v) : ''; }); }
+function syncInputs(){ links.forEach(([el,get])=>{ const v = get(); el.value = v ? fmt(v) : ''; }); ROOMS.forEach((_,i)=>renderAdj(i)); }
+
+/* ===== PHỤ THU / GIẢM TRỪ TỪNG PHÒNG ===== */
+function renderAdj(i){
+  const box = $('adj'+i); if (!box) return;
+  const list = M.r[i].adj;
+  box.innerHTML = `<div class="adj-h"><span>Phụ thu · giảm trừ</span><button class="adj-add" type="button">+ Thêm khoản</button></div>` +
+    list.map((x,k)=>`<div class="adj-row" data-k="${k}">
+      <input class="inp adj-l" type="text" maxlength="40" placeholder="Tên khoản (VD: phí rác, giảm giá)" value="${esc(x.label)}" aria-label="Tên khoản">
+      <button class="sgn ${x.amt<0?'neg':''}" type="button" aria-label="Đổi dấu cộng hoặc trừ">${x.amt<0?'−':'+'}</button>
+      <input class="inp adj-a" inputmode="numeric" placeholder="0" value="${x.amt ? fmt(Math.abs(x.amt)) : ''}" aria-label="Số tiền">
+      <button class="ib" type="button" aria-label="Xóa khoản này"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`).join('');
+  box.querySelector('.adj-add').onclick = ()=>{ list.push({label:'',amt:0}); renderAdj(i); const ins = box.querySelectorAll('.adj-l'); ins[ins.length-1].focus(); };
+  box.querySelectorAll('.adj-row').forEach(row=>{
+    const x = list[+row.dataset.k], a = row.querySelector('.adj-a'), s = row.querySelector('.sgn');
+    let sign = x.amt < 0 ? -1 : 1;
+    row.querySelector('.adj-l').addEventListener('input', e=>{ x.label = e.target.value; changed(); });
+    a.addEventListener('input', ()=>{ const n = num(a.value); a.value = n ? fmt(n) : ''; x.amt = sign*n; changed(); });
+    s.addEventListener('click', ()=>{ sign = -sign; s.textContent = sign<0 ? '−' : '+'; s.classList.toggle('neg', sign<0); x.amt = sign*num(a.value); changed(); });
+    row.querySelector('.ib').addEventListener('click', ()=>{ list.splice(+row.dataset.k,1); renderAdj(i); changed(); });
+  });
+}
 function liveSheet(){}
 
 /* ===== DỰNG GIAO DIỆN ===== */
@@ -690,6 +719,7 @@ function buildCalc(){
       <div class="mrow"><div class="k"><i class="ico w">${ICON_W}</i>Nước</div>
         <div class="fld"><label for="ow${i}">Số cũ</label><input class="inp" id="ow${i}" inputmode="numeric" autocomplete="off" enterkeyhint="next"></div>
         <div class="fld"><label for="nw${i}">Số mới</label><input class="inp" id="nw${i}" inputmode="numeric" autocomplete="off" enterkeyhint="done"></div></div>
+      <div class="adj" id="adj${i}"></div>
       <div class="warnbox" id="warn${i}">Số mới nhỏ hơn số cũ, kiểm tra lại nhé.</div>
       <div class="foot-u" id="rd${i}">Nhập số mới của điện và nước.</div>
     </article>`).join('');
@@ -762,7 +792,7 @@ function render(){
     $('warn'+i).classList.toggle('on', r.neg);
     $('ru'+i).textContent = r.any ? `Dùng ${r.elecUsed} số điện · ${r.waterUsed} khối nước` : 'Chưa nhập';
     $('rt'+i).textContent = D(r.total);
-    $('rd'+i).textContent = s.ready ? `Điện ${fmt(r.elecCost)} đ + Nước ${fmt(r.waterCost)} đ + Internet ${fmt(M.internet)} đ`
+    $('rd'+i).textContent = s.ready ? `Điện ${fmt(r.elecCost)} đ + Nước ${fmt(r.waterCost)} đ + Internet ${fmt(M.internet)} đ${r.adjSum ? ` ${r.adjSum>0?'+':'−'} ${fmt(Math.abs(r.adjSum))} đ` : ''}`
       : (r.ok ? 'Đã đủ số, còn chờ hóa đơn tổng ở trên.' : 'Nhập số mới của điện và nước.');
     $('pc'+i).classList.toggle('is-paid', s.ready && paid[i]);
     $('pa'+i).textContent = D(r.total);
@@ -783,7 +813,7 @@ function copyBill(i, rootId){
   const t=`${r.name} - Tiền điện nước ${monthLabel(curMonth).toLowerCase()}\n`+
     `Điện: ${r.elecUsed} số × ${fmt(S.uE)} = ${fmt(r.elecCost)}đ\n`+
     `Nước: ${r.waterUsed} khối × ${fmt(S.uW)} = ${fmt(r.waterCost)}đ\n`+
-    `Internet: ${fmt(M.internet)}đ\nTổng: ${fmt(r.total)}đ`;
+    `Internet: ${fmt(M.internet)}đ\n`+r.adj.map(x=>`${x.label||'Phụ thu'}: ${x.amt>0?'+':'−'}${fmt(Math.abs(x.amt))}đ\n`).join('')+`Tổng: ${fmt(r.total)}đ`;
   const done = () => {
     const root = $(rootId), tip = root.querySelector('.u008-tip');
     clearTimeout(root._t); root.classList.remove('is-copied'); void root.offsetWidth;
@@ -817,7 +847,7 @@ function openQR(i){
     <div class="lines" style="margin-bottom:10px">
       <div class="line"><span>Điện · ${fmt(r.oldElec)} → ${fmt(r.newElec)}</span><b>${r.elecUsed} × ${fmt(S.uE)} = ${fmt(r.elecCost)} đ</b></div>
       <div class="line"><span>Nước · ${fmt(r.oldWater)} → ${fmt(r.newWater)}</span><b>${r.waterUsed} × ${fmt(S.uW)} = ${fmt(r.waterCost)} đ</b></div>
-      <div class="line"><span>Internet</span><b>${fmt(M.internet)} đ</b></div>
+      <div class="line"><span>Internet</span><b>${fmt(M.internet)} đ</b></div>${r.adj.map(x=>`<div class="line"><span>${esc(x.label||'Phụ thu')}</span><b>${x.amt>0?'+':'−'} ${fmt(Math.abs(x.amt))} đ</b></div>`).join('')}
     </div>
     <div class="lines">
       <div class="line"><span>Ngân hàng</span><b>${esc(bankName(b.bankId))}</b></div>
