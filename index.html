@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F2EEE4">
 <!-- Thêm vào màn hình chính: mở như app, không còn thanh địa chỉ -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -294,6 +294,14 @@ body{padding-bottom:calc(108px + env(safe-area-inset-bottom))}
 .set-t{margin:18px 2px 2px;font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--ux-ink-3)}
 .set-t:first-of-type{margin-top:4px}
 @media (max-width:370px){.mstep span{font-size:14px}}
+button.ovr{width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+button.ovr:active{opacity:.6}
+.ovr .chev-r{width:16px;height:16px}
+.qr-amt{margin-bottom:12px}
+/* chống zoom khi chạm 2 lần / chụm tay trên iOS */
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,label,.card,.tabs,.mstep{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+input,select{font-size:16px;-webkit-user-select:text;user-select:text}
 /* ===== Giao diện giấy ấm, một màu xanh đậm, không gradient, chỉ có chế độ sáng ===== */
 :root{
   color-scheme:light;
@@ -747,8 +755,9 @@ function render(){
     $(c).style.width = s.ready && s.grand ? (paidSum/s.grand*100)+'%' : '0%';
   });
   rollDigits(s.ready ? fmt(s.grand)+' đ' : '—');
-  $('ovRooms').innerHTML = s.rooms.map((r,i)=>`<div class="ovr"><div class="d1"><b>${r.name}</b><small>${r.elecUsed} số điện · ${r.waterUsed} khối nước</small></div>
-    <span class="amt">${D(r.total)}</span><span class="pill ${!s.ready?'':paid[i]?'ok':'warn'}">${!s.ready?'Chưa tính':paid[i]?'Đã đóng':'Chưa đóng'}</span></div>`).join('');
+  $('ovRooms').innerHTML = s.rooms.map((r,i)=>`<button type="button" class="ovr" data-ov="${i}"><div class="d1"><b>${r.name}</b><small>${r.elecUsed} số điện · ${r.waterUsed} khối nước</small></div>
+    <span class="amt">${D(r.total)}</span><span class="pill ${!s.ready?'':paid[i]?'ok':'warn'}">${!s.ready?'Chưa tính':paid[i]?'Đã đóng':'Chưa đóng'}</span><svg class="chev-r" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>`).join('');
+  $('ovRooms').querySelectorAll('[data-ov]').forEach(b=>b.addEventListener('click',()=>openQR(+b.dataset.ov)));
   s.rooms.forEach((r,i)=>{
     $('warn'+i).classList.toggle('on', r.neg);
     $('ru'+i).textContent = r.any ? `Dùng ${r.elecUsed} số điện · ${r.waterUsed} khối nước` : 'Chưa nhập';
@@ -805,6 +814,11 @@ function openQR(i){
       <button class="ib" id="shX" aria-label="Đóng">${ICON_X}</button></div>
     <div class="qrbox" id="qrBox"><img src="${esc(url)}" alt="Mã QR chuyển khoản ${esc(r.name)}"><div class="qr-fail">Không tải được mã QR.<br>Kiểm tra mạng rồi mở lại nhé.</div></div>
     <div class="qr-amt">${fmt(r.total)} đ</div>
+    <div class="lines" style="margin-bottom:10px">
+      <div class="line"><span>Điện · ${fmt(r.oldElec)} → ${fmt(r.newElec)}</span><b>${r.elecUsed} × ${fmt(S.uE)} = ${fmt(r.elecCost)} đ</b></div>
+      <div class="line"><span>Nước · ${fmt(r.oldWater)} → ${fmt(r.newWater)}</span><b>${r.waterUsed} × ${fmt(S.uW)} = ${fmt(r.waterCost)} đ</b></div>
+      <div class="line"><span>Internet</span><b>${fmt(M.internet)} đ</b></div>
+    </div>
     <div class="lines">
       <div class="line"><span>Ngân hàng</span><b>${esc(bankName(b.bankId))}</b></div>
       <div class="line"><span>Số tài khoản</span><b>${esc(b.accountNo)}</b></div>
@@ -861,7 +875,11 @@ $('logo').addEventListener('click', ()=>{
   if (taps.length >= 5){ taps = []; openOwner(); }
 });
 
+/* ===== BÀN PHÍM SỐ cho mọi ô nhập số (kể cả ô trong bảng mở lên sau) ===== */
+const numpad = root => (root||document).querySelectorAll('input[inputmode="numeric"]').forEach(el=>{ el.setAttribute('pattern','[0-9]*'); el.setAttribute('autocomplete','off'); });
+new MutationObserver(()=>numpad()).observe(document.body,{childList:true,subtree:true});
 /* ===== KHỞI ĐỘNG ===== */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));   // iOS: chặn chụm tay phóng to
 let main;
 (async()=>{
   buildCalc(); buildPay();
