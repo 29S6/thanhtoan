@@ -2,1980 +2,877 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
-<title>Quản Lý Điện Nước</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2EEE4">
+<title>Tiền điện nước</title>
+<!-- Lucian UX/UI Prompt #416 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#416 — thẻ chuyển mục dạng thạch -->
+<!-- Lucian UX/UI Prompt #098 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#098 — số cuộn như đồng hồ cơ -->
+<!-- Lucian UX/UI Prompt #433 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#433 — công tắc "Đã đóng" -->
+<!-- Lucian UX/UI Prompt #008 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#008 — nút sao chép thành dấu tick -->
 <style>
-  :root{
-    --blue:#0866ff;--blue-h:#0757d9;--blue-l:#e7f3ff;
-    --bg:#f0f2f5;--card:#fff;--text:#050505;--text2:#65676b;--text3:#8a8d91;
-    --div:#ced0d4;--div-s:#e4e6eb;--hover:rgba(0,0,0,.05);
-    --in-bg:#f0f2f5;--sh:0 1px 2px rgba(0,0,0,.1);
-    --sh-lg:0 12px 28px rgba(0,0,0,.15),0 2px 4px rgba(0,0,0,.1);
-    --green:#31a24c;--green-l:#e3f7e8;--red:#e41e3f;--red-l:#fee7eb;
-    --yellow:#b06c00;--yellow-l:#fff4e0;
-    --r:8px;--r-lg:12px;--r-p:999px;
-  }
-  @media (prefers-color-scheme:dark){
-    :root{
-      --blue:#2d88ff;--blue-h:#4e9aff;--blue-l:#1d3a5f;
-      --bg:#18191a;--card:#242526;--text:#e4e6eb;--text2:#b0b3b8;--text3:#7c7f83;
-      --div:#3e4042;--div-s:#2e3031;--hover:rgba(255,255,255,.1);
-      --in-bg:#3a3b3c;--sh:0 1px 2px rgba(0,0,0,.3);
-      --sh-lg:0 12px 28px rgba(0,0,0,.6),0 2px 4px rgba(0,0,0,.4);
-      --green-l:#1a3a24;--red-l:#3a1a1e;--yellow-l:#4a3a1a;--yellow:#f7b928;
-    }
-  }
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  html{scroll-behavior:smooth}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    background:var(--bg);color:var(--text);font-size:15px;line-height:1.4;
-    -webkit-font-smoothing:antialiased;min-height:100vh}
-  button{font-family:inherit;cursor:pointer}
-  input,select{font-family:inherit}
-  a{color:var(--blue);text-decoration:none}
-  .svg-icon{display:inline-block;flex-shrink:0;width:20px;height:20px;fill:none;
-    stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-  .svg-icon-sm{width:16px;height:16px;stroke-width:2.2}
+/* ===== Màu sắc (Lucian) – tự theo chế độ sáng/tối của điện thoại ===== */
+:root{
+  color-scheme:light;
+  --ux-page:#F4F2EE;--ux-surface:#FFFFFF;--ux-surface-2:#F5F3EF;--ux-surface-3:#EAE7E1;
+  --ux-ink:#16151B;--ux-ink-2:#57535F;--ux-ink-3:#8E8A97;
+  --ux-line:rgba(22,21,27,.09);--ux-line-2:rgba(22,21,27,.17);
+  --ux-accent:#6A57F2;--ux-accent-2:#2F8FE0;--ux-accent-soft:rgba(106,87,242,.12);--ux-accent-ink:#FFFFFF;
+  --ux-mint:#119C72;--ux-warn:#D6731E;--ux-danger:#D93A55;
+  --ux-shadow:rgba(40,30,80,.14);--ux-shadow-strong:rgba(40,30,80,.3);
+  --ux-grad:linear-gradient(120deg,#7B61FF,#3D8BFF 55%,#1FB89A);
+  --ux-ease:cubic-bezier(.2,.8,.2,1);--ux-spring:cubic-bezier(.34,1.45,.64,1);
+}
+.ux,.ux *,.ux *::before,.ux *::after{box-sizing:border-box}
+.ux{color:var(--ux-ink);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;-webkit-tap-highlight-color:transparent;overflow-wrap:break-word}
+:where(.ux) :is(button,input,textarea,select){font:inherit;color:inherit}
+:where(.ux) button{cursor:pointer}
+.ux :focus-visible{outline:2px solid var(--ux-accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
 
-  #loadingIndicator{display:none;position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
-    background:var(--text);color:var(--bg);padding:10px 20px;border-radius:var(--r-p);
-    font-size:13px;font-weight:600;z-index:9999;box-shadow:var(--sh-lg);
-    align-items:center;gap:8px}
-  #loadingIndicator.show{display:flex}
-  #loadingIndicator::before{content:'';width:14px;height:14px;border:2px solid var(--bg);
-    border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  @media (min-width:768px){#loadingIndicator{bottom:30px}}
+/* ===== Trang ===== */
+*{box-sizing:border-box}
+html{background:var(--ux-page)}
+body{margin:0;min-height:100vh;color:var(--ux-ink);background:radial-gradient(900px 420px at 85% -120px,var(--ux-accent-soft),transparent 70%),var(--ux-page);
+  font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;padding:0 0 calc(40px + env(safe-area-inset-bottom))}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 4px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:36px;height:36px;border-radius:12px;background:var(--ux-grad);display:grid;place-items:center;color:#fff;flex:none;box-shadow:0 8px 18px -8px var(--ux-shadow-strong);-webkit-user-select:none;user-select:none}
+.logo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.brand small{font-size:11.5px;font-weight:650;color:var(--ux-ink-3);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ux-ink-3);flex:none}
+.dot.ok{background:var(--ux-mint);box-shadow:0 0 0 3px color-mix(in srgb,var(--ux-mint) 22%,transparent)}
+.dot.err{background:var(--ux-danger);box-shadow:0 0 0 3px color-mix(in srgb,var(--ux-danger) 22%,transparent)}
+.dot.busy{background:var(--ux-warn);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.mstep{display:flex;align-items:center;gap:2px;background:var(--ux-surface);border-radius:14px;padding:3px;box-shadow:0 0 0 1px var(--ux-line)}
+.mstep button{width:34px;height:34px;border:0;border-radius:11px;background:none;color:var(--ux-ink-2);display:grid;place-items:center;transition:background-color .25s var(--ux-ease),transform .4s var(--ux-spring)}
+.mstep button:hover{background:var(--ux-surface-2);color:var(--ux-ink)}
+.mstep button:active{transform:scale(.88)}
+.mstep svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.mstep span{min-width:112px;text-align:center;font-size:14px;font-weight:750;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 
-  #lockScreen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;
-    justify-content:center;padding:20px;z-index:9999;overflow-y:auto}
-  .login-card{background:var(--card);border-radius:var(--r-lg);padding:36px 28px 28px;
-    width:100%;max-width:400px;box-shadow:var(--sh-lg);text-align:center}
-  .login-logo{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;
-    border-radius:50%;background:var(--blue);color:#fff;margin-bottom:16px;
-    box-shadow:0 4px 12px rgba(8,102,255,.35)}
-  .login-logo .svg-icon{width:34px;height:34px;stroke-width:2.2}
-  .login-title{font-size:24px;font-weight:700;letter-spacing:-.3px;margin-bottom:4px}
-  .login-sub{font-size:14px;color:var(--text2);margin-bottom:28px}
-  .input-wrap{position:relative;margin-bottom:10px}
-  .input-wrap .input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);
-    color:var(--text3);pointer-events:none}
-  .login-input{width:100%;padding:14px 16px 14px 44px;border-radius:var(--r);
-    border:1px solid var(--div);background:var(--in-bg);color:var(--text);font-size:15px;outline:none;transition:.15s}
-  .login-input::placeholder{color:var(--text3)}
-  .login-input:focus{border-color:var(--blue);background:var(--card)}
-  .remember-label{display:flex;align-items:center;gap:8px;padding:8px 2px 16px;
-    cursor:pointer;font-size:14px;color:var(--text2);user-select:none}
-  .remember-label input[type="checkbox"]{width:18px;height:18px;accent-color:var(--blue);margin:0}
-  .login-btn{width:100%;padding:14px;border-radius:var(--r);font-size:16px;font-weight:700;
-    background:var(--blue);color:#fff;border:none;transition:.15s;
-    display:inline-flex;align-items:center;justify-content:center;gap:8px}
-  .login-btn:hover{background:var(--blue-h)}
-  .login-btn:active{transform:scale(.98)}
-  .login-btn:disabled{opacity:.6;cursor:not-allowed}
-  .login-hint{margin-top:22px;font-size:13px;color:var(--text3)}
+/* ===== Thẻ chung ===== */
+.card{background:var(--ux-surface);border-radius:22px;box-shadow:0 0 0 1px var(--ux-line),0 24px 44px -34px var(--ux-shadow-strong);margin-top:12px;transition:box-shadow .4s var(--ux-ease)}
+.title{font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--ux-ink-3);margin:22px 4px 0}
+.btn{height:46px;padding:0 16px;border:0;border-radius:14px;background:var(--ux-surface-2);color:var(--ux-ink);font-weight:750;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background-color .25s var(--ux-ease),transform .4s var(--ux-spring),opacity .2s}
+.btn:hover{background:var(--ux-surface-3)}.btn:active{transform:scale(.97)}
+.btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn.primary{background:var(--ux-grad);color:#fff;box-shadow:0 14px 26px -16px var(--ux-accent),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.spacer{flex:1}
 
-  .app-header{position:sticky;top:0;height:56px;background:var(--card);
-    border-bottom:1px solid var(--div-s);display:flex;align-items:center;
-    justify-content:space-between;padding:0 14px;z-index:100;box-shadow:var(--sh)}
-  .header-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
-  .header-logo{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;
-    border-radius:50%;background:var(--blue);color:#fff;flex-shrink:0}
-  .header-logo .svg-icon{width:20px;height:20px;stroke-width:2.4}
-  .header-title{font-size:17px;font-weight:700;letter-spacing:-.2px;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .header-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
-  .header-icon-btn{width:40px;height:40px;border-radius:50%;background:var(--in-bg);
-    border:none;display:inline-flex;align-items:center;justify-content:center;
-    color:var(--text);transition:.15s}
-  .header-icon-btn:hover{background:var(--div-s)}
-  .header-icon-btn:active{transform:scale(.94)}
+/* ===== Màn hình chính ===== */
+.hero{position:relative;overflow:hidden;padding:18px 18px 16px}
+.hero::before{content:"";position:absolute;inset:-40% -20% auto auto;width:340px;height:340px;border-radius:50%;background:var(--ux-grad);opacity:.14;filter:blur(30px);pointer-events:none}
+.hero>*{position:relative}
+.eyebrow{font-size:11.5px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--ux-ink-3);margin:0 0 6px}
+.u098-num{display:flex;align-items:flex-start;height:62px;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);font-size:48px;font-weight:850;letter-spacing:-.04em;line-height:62px;font-variant-numeric:tabular-nums;color:var(--ux-ink)}
+.u098-col{display:inline-flex;flex-direction:column;transform:translateY(calc(var(--d) * -62px));transition:transform .9s cubic-bezier(.3,1.25,.5,1);transition-delay:calc(var(--i) * 45ms)}
+.u098-col span{height:62px}
+.u098-sym{display:inline-block}
+.u098-sym.sm{font-size:26px;margin-left:6px;color:var(--ux-ink-3);font-weight:750;align-self:flex-end;line-height:50px}
+.prog{height:8px;border-radius:99px;background:var(--ux-surface-3);overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--ux-mint),var(--ux-accent-2));transition:width .9s cubic-bezier(.3,1.2,.4,1)}
+.prog-t{display:flex;justify-content:space-between;margin-top:8px;font-size:12.5px;font-weight:650;color:var(--ux-ink-2);font-variant-numeric:tabular-nums}
+.prog-t b{font-weight:800}
+.prog-t .ok{color:var(--ux-mint)}.prog-t .wn{color:var(--ux-warn)}
+.hint{margin:12px 0 0;padding:10px 13px;border-radius:12px;font-size:13px;font-weight:650;color:var(--ux-warn);background:color-mix(in srgb,var(--ux-warn) 12%,transparent)}
+.hint:empty{display:none}
 
-  .cloud-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;
-    border-radius:var(--r-p);background:var(--in-bg);font-size:12px;
-    font-weight:500;color:var(--text2);white-space:nowrap}
-  .cloud-badge .dot{width:8px;height:8px;border-radius:50%;background:var(--text3);flex-shrink:0}
-  .cloud-badge.synced .dot{background:var(--green)}
-  .cloud-badge.syncing .dot{background:#f7b928;animation:pulse 1s infinite}
-  .cloud-badge.error .dot{background:var(--red)}
-  .cloud-badge .txt{max-width:90px;overflow:hidden;text-overflow:ellipsis}
-  @media (max-width:480px){.cloud-badge .txt{display:none}.cloud-badge{padding:8px}}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.bill{width:100%;border:0;text-align:left;padding:14px 16px;display:flex;align-items:center;gap:12px;background:var(--ux-surface);transition:transform .4s var(--ux-spring)}
+.bill:active{transform:scale(.985)}
+.bill.todo{background:linear-gradient(var(--ux-surface),var(--ux-surface)) padding-box,var(--ux-grad) border-box;border:1.5px solid transparent}
+.bill .bi{width:40px;height:40px;border-radius:13px;background:var(--ux-accent-soft);color:var(--ux-accent);display:grid;place-items:center;flex:none}
+.bill .bi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bill .bt{flex:1;min-width:0}
+.bill .bt b{display:block;font-size:15px;font-weight:750}
+.bill .bt small{display:block;font-size:12.5px;font-weight:600;color:var(--ux-ink-3);margin-top:1px;font-variant-numeric:tabular-nums}
+.chev-r{width:18px;height:18px;fill:none;stroke:var(--ux-ink-3);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
-  .app-nav{display:flex;background:var(--card);border-bottom:1px solid var(--div-s);
-    position:sticky;top:56px;z-index:90;padding:0 8px;gap:4px}
-  .nav-tab{flex:1;padding:14px 8px;background:transparent;border:none;font-size:15px;
-    font-weight:600;color:var(--text2);border-bottom:3px solid transparent;
-    display:flex;align-items:center;justify-content:center;gap:8px;transition:.15s;white-space:nowrap}
-  .nav-tab:hover:not(.active){background:var(--hover)}
-  .nav-tab.active{color:var(--blue);border-bottom-color:var(--blue)}
-  @media (max-width:767px){
-    .app-nav{position:fixed;top:auto;bottom:0;left:0;right:0;padding:0;
-      padding-bottom:env(safe-area-inset-bottom,0);gap:0;
-      border-top:1px solid var(--div-s);border-bottom:none;
-      box-shadow:0 -1px 2px rgba(0,0,0,.06)}
-    .nav-tab{flex-direction:column;padding:8px 4px 6px;gap:2px;font-size:11px;font-weight:500;
-      border-bottom:none;border-top:3px solid transparent}
-    .nav-tab.active{border-top-color:var(--blue);border-bottom-color:transparent}
-  }
+/* thẻ phòng */
+.rc{overflow:hidden}
+.rc.is-paid{box-shadow:0 0 0 1.5px var(--ux-mint),0 0 0 6px color-mix(in srgb,var(--ux-mint) 14%,transparent),0 24px 44px -34px var(--ux-shadow-strong)}
+.rc-main{width:100%;border:0;background:none;text-align:left;display:flex;align-items:center;gap:12px;padding:14px 16px 8px}
+.badge-n{width:40px;height:40px;border-radius:13px;background:var(--ux-accent-soft);color:var(--ux-accent);display:grid;place-items:center;font-weight:850;font-size:17px;flex:none;transition:background-color .3s,color .3s}
+.rc.is-paid .badge-n{background:color-mix(in srgb,var(--ux-mint) 16%,transparent);color:var(--ux-mint)}
+.rc-t{flex:1;min-width:0}
+.rc-t b{display:block;font-size:16px;font-weight:750;letter-spacing:-.02em}
+.rc-t small{display:block;font-size:12.5px;font-weight:600;color:var(--ux-ink-3);margin-top:1px;font-variant-numeric:tabular-nums}
+.rc.is-paid .rc-t small{color:var(--ux-mint)}
+.rc-a{font-size:21px;font-weight:850;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;transition:color .3s}
+.rc.is-paid .rc-a{color:var(--ux-mint)}
+.rc-f{display:flex;align-items:center;gap:8px;padding:6px 14px 14px 16px}
+.qrb{height:44px;padding:0 16px;font-size:14px}
+.pill{display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:99px;font-size:12px;font-weight:750;background:var(--ux-surface-2);color:var(--ux-ink-3);white-space:nowrap}
+.pill.warn{background:color-mix(in srgb,var(--ux-warn) 15%,transparent);color:var(--ux-warn)}
 
-  .app-main{max-width:1180px;margin:0 auto;padding:12px;padding-bottom:90px}
-  @media (min-width:768px){.app-main{padding:24px 24px 60px}}
-  .app-tab{display:none}
-  .app-tab.active{display:block}
+/* công tắc & sao chép */
+.u433-row{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700;letter-spacing:-.01em;cursor:pointer;-webkit-user-select:none;user-select:none;color:var(--ux-ink-2)}
+.u433-row.dis{opacity:.45;pointer-events:none}
+.u433-in{position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.u433-sw{position:relative;flex:none;width:54px;height:32px;border-radius:999px;background:var(--ux-surface-3);box-shadow:inset 0 0 0 1px var(--ux-line);transition:background-color .3s var(--ux-ease)}
+.u433-sw::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:13px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2),0 3px 8px -2px rgba(0,0,0,.25);transition:transform .55s cubic-bezier(.3,1.5,.5,1),width .3s cubic-bezier(.3,1.5,.5,1)}
+.u433-in:checked+.u433-sw{background:var(--ux-mint)}
+.u433-in:checked+.u433-sw::after{transform:translateX(22px)}
+.u433-row.is-press .u433-sw::after{width:33px}
+.u433-row.is-press .u433-in:checked+.u433-sw::after{transform:translateX(15px)}
+.u433-in:checked~.lbl{color:var(--ux-mint)}
+.u433-in:focus-visible+span{outline:2px solid var(--ux-accent);outline-offset:3px}
+.u008{position:relative;flex:none}
+.u008-btn{position:relative;width:44px;height:44px;border:0;padding:0;border-radius:13px;background:var(--ux-surface-2);color:var(--ux-ink-2);display:grid;place-items:center;transition:background-color .35s var(--ux-ease),color .35s var(--ux-ease),transform .45s var(--ux-spring)}
+.u008-btn:hover{background:var(--ux-surface-3);color:var(--ux-ink)}
+.u008-btn:active{transform:scale(.88)}
+.u008-btn:focus-visible{outline:2px solid var(--ux-accent);outline-offset:3px}
+.u008-btn svg{position:absolute;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:opacity .25s var(--ux-ease),transform .5s var(--ux-spring)}
+.u008-ok{opacity:0;transform:scale(.4) rotate(-30deg)}
+.u008-ok path{stroke-width:2.6;stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .4s var(--ux-ease) .1s}
+.u008.is-copied .u008-btn{background:var(--ux-mint);color:var(--ux-accent-ink)}
+.u008.is-copied .u008-cp{opacity:0;transform:scale(.4) rotate(30deg)}
+.u008.is-copied .u008-ok{opacity:1;transform:none}
+.u008.is-copied .u008-ok path{stroke-dashoffset:0}
+.u008-tip{position:absolute;right:-4px;top:-42px;padding:7px 12px;border-radius:10px;background:var(--ux-ink);color:var(--ux-page);font-size:13px;font-weight:650;white-space:nowrap;pointer-events:none;opacity:0;transform:translateY(8px) scale(.8);transform-origin:80% 100%;transition:opacity .25s var(--ux-ease),transform .5s var(--ux-spring)}
+.u008-tip::after{content:"";position:absolute;right:16px;bottom:-5px;width:10px;height:10px;background:inherit;border-radius:2px;transform:rotate(45deg)}
+.u008.is-copied .u008-tip{opacity:1;transform:none}
 
-  .fb-card,.fb-panel{background:var(--card);border-radius:var(--r-lg);
-    box-shadow:var(--sh);margin-bottom:14px;overflow:hidden}
-  .fb-card-header,.fb-panel-head{padding:16px 20px;display:flex;justify-content:space-between;
-    align-items:center;gap:12px;flex-wrap:wrap}
-  .fb-card-title,.fb-panel-head h3{font-size:17px;font-weight:700;color:var(--text);
-    letter-spacing:-.2px;display:flex;align-items:center;gap:8px}
-  .fb-card-title .svg-icon,.fb-panel-head h3 .svg-icon{color:var(--blue)}
-  .fb-card-body{padding:0 20px 20px}
-  .fb-card-body.full-pad{padding:20px}
-  .fb-panel-body{padding:0 20px 20px}
-  .fb-panel-body.flush{padding:0}
+/* ===== Bảng trượt từ dưới lên ===== */
+.sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,10,20,.55);opacity:0;pointer-events:none;transition:opacity .3s var(--ux-ease)}
+.sheet.on{opacity:1;pointer-events:auto}
+.sheet-box{width:100%;max-width:520px;max-height:94vh;overflow:auto;background:var(--ux-surface);border-radius:26px 26px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(40px);transition:transform .5s var(--ux-spring);box-shadow:0 -20px 60px -20px var(--ux-shadow-strong)}
+.sheet.on .sheet-box{transform:none}
+.grab{width:38px;height:4px;border-radius:9px;background:var(--ux-line-2);margin:0 auto 10px}
+.sh-head{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+.sh-head h2{flex:1;margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em;text-align:center}
+.sh-head h2.l{text-align:left;padding-left:4px}
+.sh-head h2 small{display:block;font-size:12px;font-weight:600;color:var(--ux-ink-3);letter-spacing:0;margin-top:1px}
+.ib{width:40px;height:40px;border:0;border-radius:12px;background:var(--ux-surface-2);color:var(--ux-ink-2);display:grid;place-items:center;flex:none;transition:transform .4s var(--ux-spring),background-color .25s}
+.ib:hover{background:var(--ux-surface-3)}.ib:active{transform:scale(.9)}
+.ib[disabled]{opacity:.3;pointer-events:none}
+.ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sheet .sub{margin:0 0 12px;font-size:13px;color:var(--ux-ink-3);font-weight:600}
+.row2{display:flex;gap:10px;margin-top:14px}
+.row2 .btn{flex:1}
 
-  .fb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-  .fb-field{display:flex;flex-direction:column;gap:6px}
-  .fb-label{font-size:12.5px;font-weight:600;color:var(--text2);
-    text-transform:uppercase;letter-spacing:.3px}
-  .fb-input,.fb-select{width:100%;padding:12px 14px;border-radius:var(--r);
-    border:1px solid var(--div);background:var(--in-bg);color:var(--text);
-    font-size:15px;outline:none;transition:.15s}
-  .fb-input::placeholder{color:var(--text3)}
-  .fb-input:focus,.fb-select:focus{border-color:var(--blue);background:var(--card);
-    box-shadow:0 0 0 2px rgba(8,102,255,.15)}
-  .fb-input:disabled,.fb-select:disabled{opacity:.6;cursor:not-allowed}
+/* #416 – thẻ chuyển mục dạng thạch */
+.u416-tl{position:relative;display:flex;padding:4px;border-radius:14px;background:var(--ux-surface-2);box-shadow:inset 0 0 0 1px var(--ux-line);margin-bottom:14px}
+.u416-th{position:absolute;top:4px;bottom:4px;left:var(--l,4px);right:var(--r,4px);border-radius:10px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line),0 1px 2px var(--ux-shadow),0 6px 14px -8px var(--ux-shadow-strong);transition:left var(--tl,.5s) cubic-bezier(.3,1.25,.45,1),right var(--tr,.5s) cubic-bezier(.3,1.25,.45,1)}
+.u416-tab{position:relative;z-index:1;flex:1;min-width:0;height:36px;border:0;border-radius:10px;background:none;font-size:13.5px;font-weight:700;color:var(--ux-ink-3);transition:color .25s;white-space:nowrap}
+.u416-tab:hover{color:var(--ux-ink-2)}
+.u416-tab[aria-selected="true"]{color:var(--ux-ink)}
+.u416-tab:focus-visible{outline:2px solid var(--ux-accent);outline-offset:2px}
 
-  .fb-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
-    padding:10px 18px;border-radius:var(--r);border:none;font-size:14.5px;
-    font-weight:600;background:var(--in-bg);color:var(--text);transition:.15s;white-space:nowrap}
-  .fb-btn:hover{background:var(--div-s)}
-  .fb-btn:active{transform:scale(.97)}
-  .fb-btn-primary{background:var(--blue);color:#fff}
-  .fb-btn-primary:hover{background:var(--blue-h)}
-  .fb-btn-success{background:var(--green);color:#fff}
-  .fb-btn-success:hover{filter:brightness(.94)}
-  .fb-btn-danger{background:transparent;color:var(--red)}
-  .fb-btn-danger:hover{background:var(--red-l)}
-  .fb-btn-block{width:100%;padding:14px;font-size:15px}
-  .fb-btn-sm{padding:7px 13px;font-size:13px}
-  .fb-btn-sm .svg-icon{width:14px;height:14px}
-
-  /* MONTH BADGE */
-  .month-badge{
-    display:inline-flex;align-items:center;gap:6px;
-    padding:6px 12px;border-radius:var(--r-p);
-    font-size:12px;font-weight:700;letter-spacing:.2px;
-    white-space:nowrap;transition:.2s;
-  }
-  .month-badge::before{
-    content:'';width:7px;height:7px;border-radius:50%;background:currentColor;
-    flex-shrink:0;
-  }
-  .month-badge.current{background:var(--blue-l);color:var(--blue)}
-  .month-badge.current.has{background:var(--green-l);color:var(--green)}
-  .month-badge.past{background:var(--in-bg);color:var(--text2)}
-  .month-badge.past.has{background:var(--green-l);color:var(--green)}
-  .month-badge.future{background:var(--red-l);color:var(--red)}
-
-  .fb-table-wrap{overflow-x:auto;border-radius:var(--r);border:1px solid var(--div-s);
-    -webkit-overflow-scrolling:touch}
-  table.fb-table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card)}
-  table.fb-table th,table.fb-table td{padding:12px 14px;text-align:center;
-    border-bottom:1px solid var(--div-s);vertical-align:middle;white-space:nowrap}
-  table.fb-table thead th{background:var(--in-bg);color:var(--text2);font-weight:700;
-    font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;position:sticky;top:0}
-  table.fb-table tbody tr:last-child td{border-bottom:none}
-  table.fb-table tbody tr:hover{background:var(--hover)}
-  table.fb-table input{width:100%;min-width:76px;padding:8px 10px;border:1px solid transparent;
-    border-radius:6px;background:transparent;color:var(--text);font-size:14.5px;
-    font-weight:600;text-align:right;outline:none;font-family:inherit;font-variant-numeric:tabular-nums}
-  table.fb-table input.input-name{text-align:center;font-weight:700;min-width:88px}
-  table.fb-table input:hover{border-color:var(--div)}
-  table.fb-table input:focus{border-color:var(--blue);background:var(--card);
-    box-shadow:0 0 0 2px rgba(8,102,255,.15)}
-  table.fb-table td.cell-total{font-weight:800;color:var(--green);font-size:14.5px;
-    font-variant-numeric:tabular-nums;white-space:nowrap}
-  table.fb-table td.cell-raw{color:var(--text2);font-size:13px;
-    font-variant-numeric:tabular-nums;white-space:nowrap}
-  table.fb-table td.cell-used{font-weight:700;font-size:14.5px;
-    font-variant-numeric:tabular-nums;color:var(--text)}
-  table.fb-table td.cell-price{font-variant-numeric:tabular-nums;font-weight:600;font-size:13.5px}
-
-  .status-badge{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;
-    border-radius:var(--r-p);font-size:11.5px;font-weight:700;cursor:pointer;
-    border:none;white-space:nowrap;transition:.15s}
-  .status-badge.unpaid{background:#f0f2f5;color:#65676b}
-  .status-badge.notified{background:var(--yellow-l);color:var(--yellow)}
-  .status-badge.paid{background:var(--green-l);color:var(--green)}
-  @media (prefers-color-scheme:dark){.status-badge.unpaid{background:#3a3b3c;color:#b0b3b8}}
-  .status-badge:hover{filter:brightness(.95);transform:scale(1.03)}
-
-  .fb-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-    gap:10px;margin-top:16px}
-  .fb-stat{background:var(--in-bg);border-radius:var(--r);padding:14px;text-align:center}
-  .fb-stat .label{font-size:11.5px;font-weight:600;color:var(--text2);
-    text-transform:uppercase;letter-spacing:.3px;margin-bottom:6px}
-  .fb-stat .value{font-size:18px;font-weight:700;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
-  .fb-stat.highlight{background:var(--blue)}
-  .fb-stat.highlight .label{color:rgba(255,255,255,.75)}
-  .fb-stat.highlight .value{color:#fff;font-size:22px}
-
-  .sub-tabs{display:flex;gap:4px;padding:8px;background:var(--in-bg);
-    border-radius:var(--r);margin-bottom:18px;overflow-x:auto;scrollbar-width:none}
-  .sub-tabs::-webkit-scrollbar{display:none}
-  .sub-tab{flex:1;min-width:fit-content;padding:10px 16px;border-radius:6px;
-    background:transparent;border:none;font-size:13.5px;font-weight:600;
-    color:var(--text2);white-space:nowrap;transition:.15s;
-    display:inline-flex;align-items:center;justify-content:center;gap:6px}
-  .sub-tab.active{background:var(--card);color:var(--blue);box-shadow:var(--sh)}
-  .sub-tab:hover:not(.active){background:rgba(255,255,255,.5)}
-  .sub-tab-content{display:none}
-  .sub-tab-content.active{display:block}
-
-  .bill-hero{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--sh);
-    padding:28px 24px;text-align:center;margin-bottom:14px}
-  .bill-hero-avatar{display:inline-flex;align-items:center;justify-content:center;
-    width:88px;height:88px;border-radius:50%;background:var(--blue);color:#fff;
-    margin-bottom:12px;box-shadow:0 6px 18px rgba(8,102,255,.3)}
-  .bill-hero-avatar .svg-icon{width:44px;height:44px;stroke-width:1.8}
-  .bill-hero-name{font-size:24px;font-weight:700;letter-spacing:-.3px}
-  .bill-hero-sub{font-size:14.5px;color:var(--text2);margin-top:6px}
-
-  .bill-line{display:flex;justify-content:space-between;align-items:center;
-    padding:16px 0;border-bottom:1px solid var(--div-s);gap:12px;flex-wrap:wrap}
-  .bill-line:last-child{border-bottom:none}
-  .bill-line-left{flex:1;min-width:180px;display:flex;align-items:center;gap:14px}
-  .bill-line-icon{width:48px;height:48px;border-radius:50%;background:var(--blue-l);
-    display:inline-flex;align-items:center;justify-content:center;color:var(--blue);flex-shrink:0}
-  .bill-line-name{font-weight:700;font-size:15.5px}
-  .bill-line-detail{font-size:13px;color:var(--text2);margin-top:3px;font-variant-numeric:tabular-nums}
-  .bill-line-amount{font-weight:800;font-size:18px;white-space:nowrap;
-    letter-spacing:-.2px;font-variant-numeric:tabular-nums}
-
-  .bill-total{background:var(--blue);color:#fff;border-radius:var(--r);
-    padding:20px 22px;margin-top:18px;display:flex;justify-content:space-between;
-    align-items:center;flex-wrap:wrap;gap:8px}
-  .bill-total-label{font-size:13px;font-weight:600;text-transform:uppercase;
-    letter-spacing:.5px;opacity:.9}
-  .bill-total-value{font-size:28px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
-
-  .qr-container{padding:20px;text-align:center}
-  .qr-container img{max-width:300px;width:100%;border-radius:var(--r);
-    background:#fff;padding:10px;border:1px solid var(--div-s);box-shadow:var(--sh)}
-  .qr-bank{margin-top:14px;font-weight:700;font-size:15px}
-  .qr-sub{margin-top:6px;font-size:13px;color:var(--text2);font-variant-numeric:tabular-nums}
-  .qr-amount-pill{display:inline-block;margin-top:14px;padding:12px 24px;
-    background:var(--blue);color:#fff;border-radius:var(--r-p);font-weight:800;font-size:18px;
-    letter-spacing:-.3px;font-variant-numeric:tabular-nums}
-
-  .pay-banner{display:flex;align-items:center;gap:14px;padding:16px 20px;
-    border-radius:var(--r-lg);margin-bottom:14px;box-shadow:var(--sh)}
-  .pay-banner.unpaid{background:var(--card);color:var(--text)}
-  .pay-banner.notified{background:var(--yellow-l);color:var(--yellow)}
-  .pay-banner.paid{background:var(--green-l);color:var(--green)}
-  .pay-banner-icon{width:44px;height:44px;border-radius:50%;display:inline-flex;
-    align-items:center;justify-content:center;flex-shrink:0;background:rgba(255,255,255,.5)}
-  @media (prefers-color-scheme:dark){
-    .pay-banner.unpaid .pay-banner-icon{background:var(--in-bg)}
-    .pay-banner.notified .pay-banner-icon,
-    .pay-banner.paid .pay-banner-icon{background:rgba(0,0,0,.2)}
-  }
-  .pay-banner-text{flex:1;font-weight:600;font-size:14.5px;line-height:1.4}
-  .pay-banner-text small{display:block;font-weight:400;font-size:12.5px;margin-top:2px;opacity:.85}
-
-  .bill-pc-layout{display:block}
-  @media (min-width:900px){
-    .bill-pc-layout{display:grid;grid-template-columns:1fr 400px;gap:16px;align-items:start}
-  }
-
-  .month-card{background:var(--card);border-radius:var(--r-lg);box-shadow:var(--sh);
-    margin-bottom:12px;overflow:hidden}
-  .month-header{display:flex;justify-content:space-between;align-items:center;
-    padding:16px 20px;cursor:pointer;gap:12px;transition:background .15s;flex-wrap:wrap}
-  .month-header:hover{background:var(--hover)}
-  .month-header-left{display:flex;align-items:center;gap:14px;flex:1;min-width:0}
-  .month-chev{width:36px;height:36px;display:inline-flex;align-items:center;
-    justify-content:center;border-radius:50%;background:var(--in-bg);
-    color:var(--text2);flex-shrink:0;transition:transform .25s,background .15s,color .15s}
-  .month-chev .svg-icon{width:16px;height:16px}
-  .month-header.open .month-chev{transform:rotate(90deg);background:var(--blue);color:#fff}
-  .month-name{font-size:16px;font-weight:700;color:var(--text);letter-spacing:-.2px}
-  .month-summary{font-size:12.5px;color:var(--text2);margin-top:4px;line-height:1.5}
-  .month-summary strong{color:var(--text);font-weight:700}
-  .month-header-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
-  .month-total{font-size:17px;font-weight:800;color:var(--green);
-    letter-spacing:-.3px;font-variant-numeric:tabular-nums}
-  .month-actions{display:flex;gap:6px}
-  .month-detail{display:none;border-top:1px solid var(--div-s);padding:14px;background:var(--in-bg)}
-  .month-detail.open{display:block}
-  .month-detail .fb-table-wrap{background:var(--card);border-radius:var(--r)}
-  .month-detail-info{margin-top:12px;padding:12px 14px;background:var(--card);
-    border-radius:var(--r);font-size:13px;color:var(--text2);line-height:1.6}
-  .month-detail-info strong{color:var(--text)}
-  @media (max-width:640px){
-    .month-header{padding:14px 16px}
-    .month-chev{width:32px;height:32px}
-    .month-name{font-size:15px}
-    .month-total{font-size:15px}
-    .month-detail{padding:10px}
-  }
-
-  .zalo-item{background:var(--in-bg);border-radius:var(--r);padding:16px;margin-bottom:12px}
-  .zalo-item pre{white-space:pre-wrap;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-    font-size:12.5px;line-height:1.6;color:var(--text);margin-bottom:10px}
-
-  .empty-state{text-align:center;padding:50px 24px;color:var(--text2)}
-  .empty-icon{color:var(--text3);opacity:.4;margin-bottom:12px;
-    display:inline-flex;align-items:center;justify-content:center}
-  .empty-icon .svg-icon{width:56px;height:56px;stroke-width:1.4}
-  .empty-title{font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px;letter-spacing:-.2px}
-  .empty-sub{font-size:14px;color:var(--text2);line-height:1.5}
-
-  .mt-12{margin-top:12px}
-  .text-muted{color:var(--text2);font-size:13px;line-height:1.5}
-  .dot-sep{display:inline-block;width:4px;height:4px;border-radius:50%;
-    background:var(--text3);margin:0 6px;vertical-align:middle}
-  .hidden{display:none!important}
-
-  @media (max-width:640px){
-    table.fb-table th,table.fb-table td{padding:10px 8px;font-size:12.5px}
-    table.fb-table input{padding:7px 6px;font-size:13.5px;min-width:62px}
-    table.fb-table input.input-name{min-width:72px}
-    table.fb-table td.cell-total{font-size:13.5px}
-    table.fb-table td.cell-raw{font-size:12px}
-    table.fb-table td.cell-used{font-size:13.5px}
-    table.fb-table thead th{font-size:10.5px;padding:10px 6px}
-  }
+/* ô nhập */
+.fld label{display:block;font-size:12px;font-weight:650;color:var(--ux-ink-2);margin:0 0 5px 2px}
+.inp{width:100%;height:48px;padding:0 14px;border:0;border-radius:13px;background:var(--ux-surface-2);color:var(--ux-ink);font-size:17px;font-weight:650;font-variant-numeric:tabular-nums;
+  box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .2s var(--ux-ease),background-color .2s;-webkit-appearance:none;appearance:none;min-width:0}
+.inp::placeholder{color:var(--ux-ink-3);font-weight:500}
+.inp:hover{background:var(--ux-surface-3)}
+.inp:focus{outline:none;background:var(--ux-surface);box-shadow:inset 0 0 0 1.75px var(--ux-accent),0 0 0 4px var(--ux-accent-soft)}
+.inp-unit{position:relative}
+.inp-unit .inp{padding-right:44px}
+.inp-unit::after{content:attr(data-u);position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:650;color:var(--ux-ink-3);pointer-events:none}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g1{grid-column:1/-1}
+.note{font-size:12px;color:var(--ux-ink-3);font-weight:550;margin:10px 2px 0}
+.mgrp{padding:12px;border-radius:16px;background:var(--ux-surface-2);margin-bottom:10px}
+.mgrp .k{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:750;margin-bottom:10px}
+.mgrp .inp{background:var(--ux-surface)}
+.ico{width:22px;height:22px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:none}
+.ico svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ico.e{background:linear-gradient(135deg,#FFB020,#F2790F)}
+.ico.w{background:linear-gradient(135deg,#46B5FF,#2F6BE0)}
+.warnbox{display:none;margin:0 0 10px;padding:9px 12px;border-radius:11px;font-size:12.5px;font-weight:650;color:var(--ux-danger);background:color-mix(in srgb,var(--ux-danger) 11%,transparent)}
+.warnbox.on{display:block}
+.lines{padding:12px 14px;border-radius:15px;background:var(--ux-surface-2);display:grid;gap:7px;font-size:13px;font-variant-numeric:tabular-nums}
+.line{display:flex;justify-content:space-between;gap:10px;color:var(--ux-ink-2);font-weight:600}
+.line b{color:var(--ux-ink);font-weight:700;text-align:right;word-break:break-word}
+.line.big{border-top:1px dashed var(--ux-line-2);padding-top:9px;margin-top:2px;align-items:baseline}
+.line.big span{color:var(--ux-ink);font-weight:750;font-size:14px}
+.line.big b{font-size:24px;font-weight:850;letter-spacing:-.03em;color:var(--ux-accent)}
+.qrbox{display:grid;place-items:center;margin:2px auto 0;width:min(100%,290px);aspect-ratio:1;border-radius:20px;background:#fff;padding:10px;position:relative;box-shadow:0 0 0 1px var(--ux-line)}
+.qrbox img{width:100%;height:100%;object-fit:contain;display:block}
+.qrbox .qr-fail{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:#555;font-size:13px;font-weight:650}
+.qrbox.bad img{display:none}.qrbox.bad .qr-fail{display:grid}
+.qr-amt{text-align:center;font-size:32px;font-weight:850;letter-spacing:-.03em;margin:14px 0 10px;font-variant-numeric:tabular-nums}
+.pay-row{display:flex;align-items:center;gap:10px;margin-top:14px}
+.blank{text-align:center;padding:22px 10px}
+.blank p{margin:0 0 4px;font-size:16px;font-weight:750}
+.blank small{display:block;color:var(--ux-ink-3);font-weight:600;font-size:13px;margin-bottom:12px}
+.debt{display:flex;align-items:center;gap:12px;padding:11px 0}
+.debt+.debt{border-top:1px solid var(--ux-line)}
+.debt .d1{flex:1;min-width:0}
+.debt .d1 b{display:block;font-size:14px;font-weight:750}
+.debt .d1 small{font-size:12px;color:var(--ux-ink-3);font-weight:600}
+.debt .amt{font-weight:850;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.debt .btn{height:36px;padding:0 12px;font-size:13px;border-radius:11px;background:color-mix(in srgb,var(--ux-mint) 15%,transparent);color:var(--ux-mint)}
+.empty{display:flex;align-items:center;gap:10px;color:var(--ux-mint);font-weight:700;font-size:14px;padding:6px 0}
+.empty svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.margin{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--ux-accent-soft);font-size:13px;font-weight:650;color:var(--ux-ink-2)}
+.margin b{font-size:18px;font-weight:850;color:var(--ux-accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+select.inp{padding-right:10px}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:80;transform:translate(-50%,24px) scale(.9);opacity:0;pointer-events:none;
+  display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:15px;background:var(--ux-ink);color:var(--ux-page);font-size:14px;font-weight:700;box-shadow:0 20px 40px -16px var(--ux-shadow-strong);
+  transition:opacity .25s var(--ux-ease),transform .5s var(--ux-spring);max-width:calc(100vw - 28px)}
+.toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.toast i{width:20px;height:20px;border-radius:50%;background:var(--ux-mint);display:grid;place-items:center;flex:none}
+.toast.err i{background:var(--ux-danger)}
+.toast i svg{width:12px;height:12px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+/* ===== Các tab ===== */
+.tabs{margin-top:10px}
+.pane{display:none}
+.pane.on{display:block;animation:paneIn .55s var(--ux-ease)}
+@keyframes paneIn{from{opacity:0;transform:translateX(calc(var(--d,1) * 18px));filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.pad{padding:16px}
+.eyebrow.step{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.stepn{width:22px;height:22px;border-radius:50%;background:var(--ux-accent-soft);color:var(--ux-accent);display:grid;place-items:center;font-size:12px;font-weight:850;letter-spacing:0;flex:none}
+.rates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.rate{border-radius:18px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line);padding:12px 14px}
+.rate .k{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--ux-ink-2)}
+.rate b{display:block;font-size:20px;font-weight:850;letter-spacing:-.03em;margin-top:6px;font-variant-numeric:tabular-nums}
+.ovr{display:flex;align-items:center;gap:12px;padding:12px 0}
+.ovr+.ovr{border-top:1px solid var(--ux-line)}
+.ovr .d1{flex:1;min-width:0}
+.ovr .d1 b{display:block;font-size:14.5px;font-weight:750}
+.ovr .d1 small{font-size:12px;color:var(--ux-ink-3);font-weight:600;font-variant-numeric:tabular-nums}
+.ovr .amt{font-weight:850;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill.ok{background:color-mix(in srgb,var(--ux-mint) 15%,transparent);color:var(--ux-mint)}
+.rin .rc-main{cursor:default}
+.rin-h{display:flex;align-items:center;gap:12px;padding:14px 16px 12px}
+.mrow{display:grid;grid-template-columns:70px 1fr 1fr;gap:8px;align-items:end;padding:0 16px}
+.mrow+.mrow{margin-top:10px}
+.mrow .k{display:flex;align-items:center;gap:7px;height:48px;font-size:13px;font-weight:750}
+.rin .warnbox{margin:12px 16px 0}
+.rin .foot-u{padding:12px 16px 16px;font-size:12.5px;color:var(--ux-ink-3);font-weight:600;font-variant-numeric:tabular-nums}
+.next-card{padding:16px}
+.next-card .btn{width:100%;height:52px;font-size:15px}
+.next-card .hint{margin:0 0 12px}
+.pay-act{display:flex;gap:10px;padding:2px 16px 4px;align-items:center}
+.pay-act .btn.primary{flex:1;height:48px;font-size:15px}
+.pay-act .u008-btn{width:48px;height:48px}
+.rc-f2{display:flex;align-items:center;gap:8px;padding:8px 16px 14px}
+@media (max-width:370px){.mrow{grid-template-columns:58px 1fr 1fr}}
+.chip-row{margin:0 0 6px}
+@media (max-width:370px){.mstep span{min-width:96px;font-size:13px}.rc-a{font-size:18px}.u098-num{font-size:40px}}
+/* ===== Giao diện đẹp hơn, hợp điện thoại: thanh tab nổi ở đáy, thẻ tổng nền gradient ===== */
+body{padding-bottom:calc(108px + env(safe-area-inset-bottom))}
+.top{flex-wrap:wrap;gap:12px;padding:16px 0 4px}
+.brand .bt-t b{display:block;font-size:19px;font-weight:850;letter-spacing:-.03em;line-height:1.1}
+.brand .bt-t small{margin-top:3px}
+.brand{flex:1}
+.mstep{order:3;width:100%;padding:4px;border-radius:17px;box-shadow:0 0 0 1px var(--ux-line),0 12px 24px -20px var(--ux-shadow-strong)}
+.mstep span{flex:1;font-size:15.5px}
+.mstep button{width:44px;height:40px;border-radius:13px}
+.u416-tl.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),496px);margin:0;z-index:30;border-radius:24px;padding:5px;
+  background:color-mix(in srgb,var(--ux-surface) 80%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);
+  box-shadow:0 0 0 1px var(--ux-line),0 22px 44px -14px var(--ux-shadow-strong)}
+.tabs .u416-th{top:5px;bottom:5px;left:var(--l,5px);right:var(--r,5px);border-radius:19px;background:var(--ux-grad);box-shadow:0 12px 22px -12px var(--ux-accent)}
+.tabs .u416-tab{height:50px;border-radius:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:750}
+.tabs .u416-tab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs .u416-tab[aria-selected="true"]{color:#fff}
+.toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+.hero{background:var(--ux-grad);color:#fff;box-shadow:0 26px 44px -26px var(--ux-accent)}
+.hero::before{inset:-60% -30% auto auto;width:360px;height:360px;background:radial-gradient(circle,rgba(255,255,255,.4),transparent 68%);opacity:1;filter:none}
+.hero .eyebrow{color:inherit;opacity:.8}
+.hero .u098-num,.hero .prog-t .ok,.hero .prog-t .wn{color:inherit}
+.hero .u098-sym.sm{color:inherit;opacity:.7}
+.hero .prog{background:rgba(255,255,255,.3)}.hero .prog i{background:#fff}
+.hero .hint{color:inherit;background:rgba(255,255,255,.24)}
+.rc{border-radius:24px}
+.badge-n{border-radius:14px}
+.set-t{margin:18px 2px 2px;font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--ux-ink-3)}
+.set-t:first-of-type{margin-top:4px}
+@media (max-width:370px){.mstep span{font-size:14px}}
+/* ===== Giao diện giấy ấm, một màu xanh đậm, không gradient, chỉ có chế độ sáng ===== */
+:root{
+  color-scheme:light;
+  --ux-page:#F2EEE4;--ux-surface:#FFFFFF;--ux-surface-2:#F6F2E8;--ux-surface-3:#E9E3D3;
+  --ux-ink:#1B211D;--ux-ink-2:#4C544E;--ux-ink-3:#8A9087;
+  --ux-line:rgba(27,33,29,.10);--ux-line-2:rgba(27,33,29,.18);
+  --ux-accent:#1F5A44;--ux-accent-2:#2E8B57;--ux-accent-soft:rgba(31,90,68,.09);--ux-accent-ink:#FFFFFF;
+  --ux-mint:#2E8B57;--ux-warn:#B8600E;--ux-danger:#C8372D;
+  --ux-shadow:rgba(30,40,30,.10);--ux-shadow-strong:rgba(30,40,30,.28);
+  --ux-grad:#1F5A44;
+}
+body{background:var(--ux-page)}
+.card{box-shadow:0 0 0 1px var(--ux-line);border-radius:20px}
+.hero{background:#1F5A44;color:#F6F2E8;box-shadow:none}
+.hero::before{display:none}
+.hero .prog-t{color:inherit}
+.hero .prog{background:rgba(255,255,255,.18)}.hero .prog i{background:#F6F2E8}
+.hero .hint{background:rgba(255,255,255,.14);color:inherit}
+.logo{background:#1F5A44;box-shadow:none}
+.btn.primary{background:#1F5A44;color:#fff;box-shadow:none}
+.btn.primary:hover{filter:none;background:#18493A}
+.u416-tl.tabs{background:rgba(255,255,255,.94);box-shadow:0 0 0 1px var(--ux-line),0 12px 28px -14px rgba(30,40,30,.35)}
+.tabs .u416-th{background:#1F5A44;box-shadow:none}
+.tabs .u416-tab[aria-selected="true"]{color:#fff}
+.ico.e{background:#E0A03A}.ico.w{background:#3F7DBA}
+.prog i{background:var(--ux-mint)}
+.rc.is-paid{box-shadow:0 0 0 1.5px var(--ux-mint)}
+.bill.todo{background:var(--ux-surface);border:1.5px dashed var(--ux-accent)}
+.u433-in:checked+.u433-sw{background:var(--ux-mint)}
+.rc{border-radius:20px}
+.badge-n{border-radius:12px}
 </style>
 </head>
 <body>
-
-<div id="loadingIndicator">Đang xử lý...</div>
-
-<!-- LOGIN -->
-<div id="lockScreen">
-  <div class="login-card">
-    <div class="login-logo">
-      <svg class="svg-icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+<div class="wrap ux">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" id="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+      <span class="bt-t"><b>Tiền điện nước</b><small><span class="dot" id="dot"></span><span id="status">Đang kết nối…</span></small></span>
     </div>
-    <div class="login-title">Điện Nước</div>
-    <div class="login-sub">Quản lý hóa đơn phòng trọ</div>
-    <div class="input-wrap">
-      <span class="input-icon"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
-      <input type="text" id="loginUser" class="login-input" placeholder="Tên đăng nhập" autocomplete="username" autocapitalize="off">
+    <button class="ib" id="gear" type="button" aria-label="Cài đặt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <div class="mstep" role="group" aria-label="Chọn tháng">
+      <button type="button" id="mPrev" aria-label="Tháng trước"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <span id="mLabel" aria-live="polite">Tháng 12/2026</span>
+      <button type="button" id="mNext" aria-label="Tháng sau"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
     </div>
-    <div class="input-wrap">
-      <span class="input-icon"><svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
-      <input type="password" id="loginPass" class="login-input" placeholder="Mật khẩu" autocomplete="current-password" onkeydown="if(event.key==='Enter') handleLogin()">
-    </div>
-    <label class="remember-label">
-      <input type="checkbox" id="rememberMe"><span>Nhớ đăng nhập trên thiết bị này</span>
-    </label>
-    <button class="login-btn" id="loginBtn" onclick="handleLogin()">
-      <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-      Đăng nhập
-    </button>
-    <div class="login-hint">Liên hệ chủ nhà để được cấp tài khoản</div>
+  </header>
+  <div class="u416-tl tabs" id="mainTabs" role="tablist" aria-label="Các mục">
+    <span class="u416-th" aria-hidden="true"></span>
+    <button class="u416-tab" type="button" role="tab" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Tổng quan</button>
+    <button class="u416-tab" type="button" role="tab" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>Tính tiền</button>
+    <button class="u416-tab" type="button" role="tab" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16.5 15h1.5"/></svg>Thanh toán</button>
   </div>
-</div>
 
-<!-- ADMIN -->
-<div id="mainApp" style="display:none">
-  <header class="app-header">
-    <div class="header-left">
-      <div class="header-logo"><svg class="svg-icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
-      <div class="header-title">Điện Nước</div>
-    </div>
-    <div class="header-right">
-      <span class="cloud-badge" id="cloudStatusAdmin"><span class="dot"></span><span class="txt">Chưa lưu</span></span>
-      <button class="header-icon-btn" onclick="syncFromCloud()" title="Tải lại">
-        <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-      </button>
-      <button class="header-icon-btn" onclick="handleLogout()" title="Đăng xuất">
-        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-      </button>
-    </div>
-  </header>
-
-  <nav class="app-nav">
-    <button class="nav-tab active" data-tab="home" onclick="switchAppTab('home')">
-      <svg class="svg-icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      <span>Trang chủ</span>
-    </button>
-    <button class="nav-tab" data-tab="history" onclick="switchAppTab('history')">
-      <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      <span>Lịch sử</span>
-    </button>
-    <button class="nav-tab" data-tab="settings" onclick="switchAppTab('settings')">
-      <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      <span>Cài đặt</span>
-    </button>
-  </nav>
-
-  <main class="app-main">
-    <section class="app-tab active" data-tab-content="home">
-      <!-- Hóa đơn tổng -->
-      <div class="fb-panel">
-        <div class="fb-panel-head">
-          <h3><svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>Hóa đơn tổng</h3>
-          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <span class="month-badge" id="monthStatusBadge">—</span>
-            <input type="month" id="selectedMonth" class="fb-input" onchange="onMonthChange()" style="width:auto;padding:9px 14px">
-          </div>
-        </div>
-        <div class="fb-panel-body">
-          <div class="fb-grid">
-            <div class="fb-field"><label class="fb-label">Tổng tiền điện (VNĐ)</label>
-              <input type="text" id="totalElecCost" class="fb-input" placeholder="0" oninput="handleInputFormatted(this);calculate()"></div>
-            <div class="fb-field"><label class="fb-label">Tổng tiền nước (VNĐ)</label>
-              <input type="text" id="totalWaterCost" class="fb-input" placeholder="0" oninput="handleInputFormatted(this);calculate()"></div>
-            <div class="fb-field"><label class="fb-label">Internet / phòng (VNĐ)</label>
-              <input type="text" id="internetCost" class="fb-input" value="70.000" oninput="handleInputFormatted(this);calculate()"></div>
-          </div>
-        </div>
+  <main>
+    <!-- ===== 1 · TỔNG QUAN ===== -->
+    <section class="pane on" id="p0" role="tabpanel">
+      <div class="card hero" aria-live="polite">
+        <p class="eyebrow">Tổng tiền 4 phòng</p>
+        <div class="u098-num" id="grandNum" role="img" aria-label="—"></div>
+        <div class="prog" aria-hidden="true"><i id="progBar"></i></div>
+        <div class="prog-t"><span class="ok"><b id="paidSum">0 đ</b> đã thu</span><span class="wn"><b id="dueSum">0 đ</b> còn thiếu</span></div>
+        <div class="hint" id="hint"></div>
       </div>
-
-      <!-- Chỉ số tiêu thụ -->
-      <div class="fb-panel">
-        <div class="fb-panel-head">
-          <h3><svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Chỉ số tiêu thụ</h3>
-        </div>
-        <div class="fb-panel-body flush">
-          <div class="fb-table-wrap" style="margin:0 14px">
-            <table class="fb-table">
-              <thead>
-                <tr>
-                  <th rowspan="2">Phòng</th>
-                  <th colspan="3">Điện (kWh)</th>
-                  <th colspan="3">Nước (m³)</th>
-                  <th rowspan="2">Gốc</th>
-                  <th rowspan="2">Phải đóng</th>
-                  <th rowspan="2">TT</th>
-                  <th rowspan="2" class="admin-only">Xóa</th>
-                </tr>
-                <tr><th>Cũ</th><th>Mới</th><th>Dùng</th><th>Cũ</th><th>Mới</th><th>Dùng</th></tr>
-              </thead>
-              <tbody id="roomsBody"></tbody>
-            </table>
-          </div>
-          <p class="text-muted" style="margin:10px 14px 0">
-            Cột <strong>TT</strong>: <span class="status-badge unpaid" style="cursor:default">Chưa</span>
-            <span class="status-badge notified" style="cursor:default">Báo rồi</span>
-            <span class="status-badge paid" style="cursor:default">Đã thu</span>
-            — bấm để đổi.
-          </p>
-        </div>
+      <div class="rates">
+        <div class="rate"><div class="k"><i class="ico e"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i>Giá điện / số</div><b id="uElec">—</b></div>
+        <div class="rate"><div class="k"><i class="ico w"><svg viewBox="0 0 24 24"><path d="M12 3s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.2 12 3 12 3z"/></svg></i>Giá nước / khối</div><b id="uWater">—</b></div>
       </div>
+      <p class="title">Từng phòng</p>
+      <div class="card pad" id="ovRooms" style="padding-top:6px;padding-bottom:6px"></div>
+    </section>
 
-      <!-- Thống kê + hành động -->
-      <div class="fb-panel">
-        <div class="fb-panel-body full-pad">
-          <div class="fb-stats">
-            <div class="fb-stat"><div class="label">Tổng điện</div><div class="value" id="valTotalElecUsed">0 số</div></div>
-            <div class="fb-stat"><div class="label">Đơn giá điện</div><div class="value" id="valUnitPriceElec">0 đ</div></div>
-            <div class="fb-stat"><div class="label">Tổng nước</div><div class="value" id="valTotalWaterUsed">0 khối</div></div>
-            <div class="fb-stat"><div class="label">Đơn giá nước</div><div class="value" id="valUnitPriceWater">0 đ</div></div>
-            <div class="fb-stat highlight" style="grid-column:1/-1">
-              <div class="label">Tổng thu các phòng</div>
-              <div class="value" id="valGrandTotal">0 đ</div>
-            </div>
-          </div>
-          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap">
-            <button class="fb-btn fb-btn-success admin-only" onclick="saveMonthData()">
-              <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-              Lưu lên Drive
-            </button>
-            <button class="fb-btn fb-btn-primary" onclick="exportZaloBills()">
-              <svg class="svg-icon" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
-              Xuất tin nhắn
-            </button>
-          </div>
+    <!-- ===== 2 · TÍNH TIỀN ===== -->
+    <section class="pane" id="p1" role="tabpanel">
+      <div class="card pad">
+        <p class="eyebrow step"><span class="stepn">1</span>Hóa đơn tổng · xem trên MoMo</p>
+        <div class="g2">
+          <div class="fld"><label for="bE">Tổng tiền điện</label><div class="inp-unit" data-u="đ"><input class="inp" id="bE" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="3.605.000"></div></div>
+          <div class="fld"><label for="bTE">Tổng số điện</label><div class="inp-unit" data-u="số"><input class="inp" id="bTE" inputmode="numeric" autocomplete="off" enterkeyhint="next"></div></div>
+          <div class="fld"><label for="bW">Tổng tiền nước</label><div class="inp-unit" data-u="đ"><input class="inp" id="bW" inputmode="numeric" autocomplete="off" enterkeyhint="next" placeholder="178.000"></div></div>
+          <div class="fld"><label for="bTW">Tổng số nước</label><div class="inp-unit" data-u="khối"><input class="inp" id="bTW" inputmode="numeric" autocomplete="off" enterkeyhint="next"></div></div>
+          <div class="fld g1"><label for="bN">Tiền internet mỗi phòng</label><div class="inp-unit" data-u="đ"><input class="inp" id="bN" inputmode="numeric" autocomplete="off" enterkeyhint="next"></div></div>
         </div>
+        <p class="note">Hai ô "Tổng số" để trống thì app tự cộng số dùng của 4 phòng (số mờ là số tự cộng).</p>
       </div>
-
-      <!-- Zalo preview -->
-      <div class="fb-panel" id="zaloPreviewCard" style="display:none">
-        <div class="fb-panel-head">
-          <h3><svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Tin nhắn gửi từng phòng</h3>
-        </div>
-        <div class="fb-panel-body" id="zaloList"></div>
+      <p class="title">2 · Công tơ từng phòng</p>
+      <div id="inRooms"></div>
+      <div class="card next-card">
+        <div class="hint" id="hint2"></div>
+        <button class="btn primary" id="goPay" type="button" disabled>Sang thanh toán<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+        <p class="note" style="text-align:center">Tự động lưu khi đã nhập đủ.</p>
       </div>
     </section>
 
-    <!-- HISTORY -->
-    <section class="app-tab" data-tab-content="history">
-      <div class="fb-panel">
-        <div class="fb-panel-head">
-          <h3><svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Lịch sử theo tháng</h3>
-        </div>
-        <div class="fb-panel-body" style="padding-top:0">
-          <div id="historyBody"></div>
-        </div>
+    <!-- ===== 3 · THANH TOÁN ===== -->
+    <section class="pane" id="p2" role="tabpanel">
+      <div class="card pad blank" id="payEmpty">
+        <p>Chưa có số liệu tháng này</p>
+        <small id="payEmptyWhy"></small>
+        <button class="btn primary" id="goInput" type="button">Đi tính tiền</button>
       </div>
-    </section>
-
-    <!-- SETTINGS -->
-    <section class="app-tab" data-tab-content="settings">
-      <div class="fb-panel">
-        <div class="fb-panel-body full-pad">
-          <div class="sub-tabs">
-            <button class="sub-tab active" onclick="switchSettingsTab('rooms', this)">Phòng</button>
-            <button class="sub-tab" onclick="switchSettingsTab('round', this)">Làm tròn</button>
-            <button class="sub-tab" onclick="switchSettingsTab('security', this)">Bảo mật</button>
-            <button class="sub-tab" onclick="switchSettingsTab('users', this)">Users</button>
-            <button class="sub-tab" onclick="switchSettingsTab('bank', this)">Ngân hàng</button>
-          </div>
-
-          <!-- TAB PHÒNG -->
-          <div class="sub-tab-content active" id="subtab-rooms">
-            <div class="fb-field" style="margin-bottom:20px">
-              <label class="fb-label">Thao tác nhanh</label>
-              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
-                <button class="fb-btn fb-btn-primary" onclick="addRoom()">
-                  <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                  Thêm phòng mới
-                </button>
-                <button class="fb-btn" onclick="rollOverPreviousMonth()">
-                  <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                  Lấy số tháng trước
-                </button>
-              </div>
-            </div>
-
-            <div class="fb-field" style="margin-bottom:12px">
-              <label class="fb-label">Danh sách phòng hiện tại</label>
-            </div>
-            <div class="fb-table-wrap">
-              <table class="fb-table" style="min-width:480px">
-                <thead>
-                  <tr><th>Tên phòng</th><th>Số cũ (điện/nước)</th><th>Trạng thái</th><th>Xóa</th></tr>
-                </thead>
-                <tbody id="roomsManageBody"></tbody>
-              </table>
-            </div>
-            <p class="text-muted mt-12">
-              <strong>Thêm phòng</strong>: thêm phòng trống vào bảng chỉ số trang chủ.<br>
-              <strong>Lấy số tháng trước</strong>: tự động điền số cũ = số mới của tháng liền trước.
-            </p>
-          </div>
-
-          <div class="sub-tab-content" id="subtab-round">
-            <div class="fb-field" style="margin-bottom:16px">
-              <label class="fb-label">Làm tròn đơn giá điện</label>
-              <select id="settingRoundElec" class="fb-select" onchange="onSettingChange()">
-                <option value="ceil1000">Lên 1.000đ</option>
-                <option value="ceil500">Lên 500đ</option>
-                <option value="ceil100">Lên 100đ</option>
-                <option value="exact">Không làm tròn</option>
-              </select>
-            </div>
-            <div class="fb-field" style="margin-bottom:16px">
-              <label class="fb-label">Làm tròn đơn giá nước</label>
-              <select id="settingRoundWater" class="fb-select" onchange="onSettingChange()">
-                <option value="ceil1000">Lên 1.000đ</option>
-                <option value="ceil500">Lên 500đ</option>
-                <option value="ceil100">Lên 100đ</option>
-                <option value="exact">Không làm tròn</option>
-              </select>
-            </div>
-            <div class="fb-field" style="margin-bottom:16px">
-              <label class="fb-label">Làm tròn tổng tiền phòng</label>
-              <select id="settingRoundRoomTotal" class="fb-select" onchange="onSettingChange()">
-                <option value="ceil1000" selected>Lên 1.000đ</option>
-                <option value="round1000">Gần nhất 1.000đ</option>
-                <option value="exact">Không làm tròn</option>
-              </select>
-            </div>
-            <p class="text-muted">Tự động lưu và đồng bộ lên Drive.</p>
-          </div>
-
-          <div class="sub-tab-content" id="subtab-security">
-            <div class="fb-field" style="margin-bottom:16px">
-              <label class="fb-label">Mật khẩu Admin hiện tại</label>
-              <input type="password" id="oldAdminPass" class="fb-input" placeholder="Nhập mật khẩu hiện tại">
-            </div>
-            <div class="fb-field" style="margin-bottom:16px">
-              <label class="fb-label">Mật khẩu Admin mới</label>
-              <input type="password" id="newAdminPass" class="fb-input" placeholder="Tối thiểu 4 ký tự">
-            </div>
-            <div class="fb-field" style="margin-bottom:16px">
-              <label class="fb-label">Xác nhận mật khẩu mới</label>
-              <input type="password" id="confirmAdminPass" class="fb-input" placeholder="Nhập lại mật khẩu mới">
-            </div>
-            <button class="fb-btn fb-btn-primary fb-btn-block" onclick="changeAdminPassword()">
-              <svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              Đổi mật khẩu Admin
-            </button>
-          </div>
-
-          <div class="sub-tab-content" id="subtab-users">
-            <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
-              <button class="fb-btn fb-btn-primary" onclick="addUser()">
-                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                Thêm
-              </button>
-              <button class="fb-btn fb-btn-success" onclick="saveUsersNow()">
-                <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                Lưu ngay lên Drive
-              </button>
-            </div>
-            <div class="fb-table-wrap">
-              <table class="fb-table" style="min-width:600px">
-                <thead>
-                  <tr><th>Tên đăng nhập</th><th>Mật khẩu</th><th>Phòng</th><th>Tên hiển thị</th><th>Xóa</th></tr>
-                </thead>
-                <tbody id="usersBody"></tbody>
-              </table>
-            </div>
-            <p class="text-muted mt-12">Cột <strong>Phòng</strong> phải nhập chính xác (VD: <em>Phòng 1</em>). Sau khi sửa bấm <strong>Lưu ngay lên Drive</strong>.</p>
-          </div>
-
-          <div class="sub-tab-content" id="subtab-bank">
-            <div class="fb-field" style="margin-bottom:16px">
-              <label class="fb-label">Ngân hàng</label>
-              <select id="bankId" class="fb-select" onchange="onSettingChange()">
-                <option value="970436">Vietcombank</option>
-                <option value="970407">Techcombank</option>
-                <option value="970422">MB Bank</option>
-                <option value="970415">Vietinbank</option>
-                <option value="970418">BIDV</option>
-                <option value="970405">Agribank</option>
-                <option value="970416">ACB</option>
-                <option value="970403">Sacombank</option>
-                <option value="970432">VPBank</option>
-                <option value="970423">TPBank</option>
-                <option value="970441">VIB</option>
-                <option value="970443">SHB</option>
-                <option value="970431">Eximbank</option>
-                <option value="970426">MSB</option>
-                <option value="970448">OCB</option>
-                <option value="970429">SCB</option>
-                <option value="970437">HDBank</option>
-                <option value="970440">SeABank</option>
-                <option value="970449">LienVietPostBank</option>
-                <option value="970452">KienLongBank</option>
-              </select>
-            </div>
-            <div class="fb-field" style="margin-bottom:16px">
-              <label class="fb-label">Số tài khoản</label>
-              <input type="text" id="bankAccountNo" class="fb-input" placeholder="Ví dụ: 1234567890" onchange="onSettingChange()">
-            </div>
-            <div class="fb-field" style="margin-bottom:16px">
-              <label class="fb-label">Chủ tài khoản (không dấu, in hoa)</label>
-              <input type="text" id="bankAccountName" class="fb-input" placeholder="Ví dụ: NGUYEN VAN A" onchange="onSettingChange()">
-            </div>
-            <div class="fb-field" style="margin-bottom:16px">
-              <label class="fb-label">Kiểu QR</label>
-              <select id="bankTemplate" class="fb-select" onchange="onSettingChange()">
-                <option value="compact">Compact</option>
-                <option value="compact2" selected>Compact 2</option>
-                <option value="qr_only">Chỉ QR</option>
-                <option value="print">Print</option>
-              </select>
-            </div>
-            <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--div-s)">
-              <div style="display:flex;gap:10px;flex-wrap:wrap">
-                <button class="fb-btn" onclick="testCloudConnection()">
-                  <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                  Test kết nối
-                </button>
-                <button class="fb-btn fb-btn-success" onclick="saveAllToCloud(true)">
-                  <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
-                  Lưu tất cả lên Drive
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="mt-12" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-            <span class="text-muted" id="settingsFooterInfo">Thay đổi tự động đồng bộ lên Drive.</span>
-          </div>
+      <div id="payBody">
+        <div class="card hero">
+          <p class="eyebrow">Đã thu</p>
+          <div class="prog" style="margin-top:0" aria-hidden="true"><i id="progBar2"></i></div>
+          <div class="prog-t"><span class="ok"><b id="paidSum2">0 đ</b> đã thu</span><span class="wn"><b id="dueSum2">0 đ</b> còn thiếu</span></div>
         </div>
+        <div id="payRooms"></div>
       </div>
+      <p class="title">Công nợ các tháng trước</p>
+      <div class="card pad" id="debts"></div>
     </section>
   </main>
 </div>
 
-<!-- USER -->
-<div id="userBillView" style="display:none">
-  <header class="app-header">
-    <div class="header-left">
-      <div class="header-logo"><svg class="svg-icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
-      <div class="header-title">Hóa đơn của tôi</div>
-    </div>
-    <div class="header-right">
-      <span class="cloud-badge" id="cloudStatusUser"><span class="dot"></span><span class="txt">Sẵn sàng</span></span>
-      <button class="header-icon-btn" onclick="handleLogout()" title="Đăng xuất">
-        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-      </button>
-    </div>
-  </header>
-  <main class="app-main">
-    <div id="userBillContent"></div>
-  </main>
-</div>
+<div class="sheet ux" id="sheet" aria-hidden="true"><div class="sheet-box" id="sheetBox" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"><i><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg></i><span id="toastTxt"></span></div>
 
 <script>
-/* ============ CONFIG ============ */
+/* ===== CẤU HÌNH ===== */
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxoHB1FnaoAQ3z6pTUUP1qZsdczasVikyxKtS9syRq44-dqmVqVtk95-xupC_FPU9iy/exec";
+const ROOMS = ["Phòng 1","Phòng 2","Phòng 3","Phòng 4"];
+const INTERNET_DEFAULT = 70000;
+const ROUND_ELEC = 100, ROUND_WATER = 1000, ROUND_ROOM = 1000;   // luôn làm tròn LÊN
+const LS_KEY = 'tiendiennuoc_v2', BANK_KEY = 'tdn_bank';
+const BANKS = {'970436':'Vietcombank','970407':'Techcombank','970422':'MB Bank','970416':'ACB','970415':'VietinBank','970418':'BIDV','970405':'Agribank','970423':'TPBank','970432':'VPBank','970403':'Sacombank','970441':'VIB','970448':'OCB','970437':'HDBank'};
 
-const BANKS = {
-  '970436':'Vietcombank','970407':'Techcombank','970422':'MB Bank','970415':'Vietinbank',
-  '970418':'BIDV','970405':'Agribank','970416':'ACB','970403':'Sacombank','970432':'VPBank',
-  '970423':'TPBank','970441':'VIB','970443':'SHB','970431':'Eximbank','970426':'MSB',
-  '970448':'OCB','970429':'SCB','970437':'HDBank','970440':'SeABank','970449':'LienVietPostBank',
-  '970452':'KienLongBank'
+/* ===== TIỆN ÍCH ===== */
+const $ = id => document.getElementById(id);
+const num = s => Number(String(s ?? '').replace(/[^\d]/g,'')) || 0;
+const fmt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const ceilTo = (v, step) => Math.ceil(v / step - 1e-9) * step;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const noTone = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
+const monthLabel = m => { const [y,mm] = m.split('-'); return `Tháng ${+mm}/${y}`; };
+const THU = ['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+const viDate = iso => { const d = new Date(iso); if (isNaN(d)) return ''; const p = n=>String(n).padStart(2,'0');
+  return `${THU[d.getDay()]}, ${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`; };
+const ICON_E = '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';
+const ICON_W = '<svg viewBox="0 0 24 24"><path d="M12 3s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.2 12 3 12 3z"/></svg>';
+const ICON_QR = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M14 14h2.5v2.5H14zM19 14h1.5M14 19h1.5M18 18h2.5v2.5H18z"/></svg>';
+const ICON_CP = '<svg class="u008-cp" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg><svg class="u008-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>';
+const ICON_L = '<svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>', ICON_R = '<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>', ICON_X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+
+let toastT = 0;
+function toast(msg, err){
+  const t = $('toast'); $('toastTxt').textContent = msg; t.classList.toggle('err', !!err); t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('on'), 2400);
+}
+function setStatus(t, cls){ $('status').textContent = t; $('dot').className = 'dot ' + (cls||''); }
+
+/* bảng trượt */
+const sheet = {
+  open(html){ $('sheetBox').innerHTML = '<div class="grab"></div>' + html; $('sheet').classList.add('on'); $('sheet').setAttribute('aria-hidden','false'); $('sheetBox').scrollTop = 0; },
+  close(){ $('sheet').classList.remove('on'); $('sheet').setAttribute('aria-hidden','true'); cur = null; render(); },
+  get isOpen(){ return $('sheet').classList.contains('on'); }
 };
-const REMEMBER_KEY = 'app_remember_login';
-let currentRole = null;
-let currentUsername = '';
-let cloudSaveTimer = null;
-let lastSyncTime = null;
+let cur = null;            // bảng đang mở: 'room' | 'bill' | ...
+$('sheet').addEventListener('click', e=>{ if (e.target === $('sheet')) sheet.close(); });
+document.addEventListener('keydown', e=>{ if (e.key === 'Escape' && sheet.isOpen) sheet.close(); });
+$('sheetBox').addEventListener('keydown', e=>{       // Enter = nhảy sang ô còn trống kế tiếp
+  if (e.key !== 'Enter' || !e.target.matches('input.inp')) return;
+  e.preventDefault();
+  const all = [...$('sheetBox').querySelectorAll('input.inp')], k = all.indexOf(e.target);
+  const nxt = all.slice(k+1).find(x=>!x.value) || all[k+1];
+  if (nxt) nxt.focus(); else e.target.blur();
+});
+$('sheetBox').addEventListener('focusin', e=>{ if (e.target.matches('input.inp')) setTimeout(()=>e.target.select(),0); });
 
-let defaultRooms = [
-  { name:"Phòng 1", oldElec:6009, newElec:6090, oldWater:432, newWater:437 },
-  { name:"Phòng 2", oldElec:16458, newElec:17235, oldWater:311, newWater:316 },
-  { name:"Phòng 3", oldElec:7585, newElec:7661, oldWater:455, newWater:456 },
-  { name:"Phòng 4", oldElec:9416, newElec:9600, oldWater:252, newWater:258 }
-];
-let currentRooms = JSON.parse(JSON.stringify(defaultRooms));
-
-let storage = JSON.parse(localStorage.getItem('app_dien_nuoc_data')) || {
-  settings:{ roundElec:'ceil1000', roundWater:'ceil1000', roundRoomTotal:'ceil1000' },
-  history:{}
-};
-if (!storage.adminPassword) storage.adminPassword = '123456';
-if (!Array.isArray(storage.users) || storage.users.length === 0) {
-  storage.users = [{ username:'user', password:'123', roomName:'Phòng 1', displayName:'Khách thuê' }];
-}
-if (!storage.bankInfo) storage.bankInfo = { bankId:'970436', accountNo:'', accountName:'', template:'compact2' };
-if (!storage.settings) storage.settings = { roundElec:'ceil1000', roundWater:'ceil1000', roundRoomTotal:'ceil1000' };
-if (!storage.history) storage.history = {};
-localStorage.setItem('app_dien_nuoc_data', JSON.stringify(storage));
-
-/* ============ FORMAT ============ */
-function formatNumber(num) {
-  if (num === null || num === undefined || isNaN(num) || num === '') return '';
-  return num.toString().replace(/\D/g,'').replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-}
-function parseNumber(str) {
-  if (!str) return 0;
-  return Number(str.toString().replace(/\./g,'')) || 0;
-}
-function parsePrice(str) {
-  if (!str) return 0;
-  return Number(str.toString().replace(/[^\d]/g,'')) || 0;
-}
-function getBankName(id) { return BANKS[id] || id || 'Ngân hàng'; }
-function formatMonthVN(m) {
-  if (!m) return '';
-  const p = String(m).split('-');
-  if (p.length !== 2) return m;
-  return `T${parseInt(p[1])}/${p[0]}`;
-}
-function formatMonthLong(m) {
-  if (!m) return '';
-  const p = String(m).split('-');
-  if (p.length !== 2) return m;
-  return `Tháng ${parseInt(p[1])}/${p[0]}`;
-}
-function currentMonthStr() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
-}
-function prevMonthStr(month) {
-  const [y, m] = month.split('-').map(Number);
-  const d = new Date(y, m - 2, 1);
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
-}
-
-/* ============ REMEMBER ============ */
-function saveRememberedLogin(u, p) {
-  try {
-    localStorage.setItem(REMEMBER_KEY, JSON.stringify({
-      u: btoa(unescape(encodeURIComponent(u))),
-      p: btoa(unescape(encodeURIComponent(p)))
-    }));
-  } catch(e){}
-}
-function getRememberedLogin() {
-  try {
-    const raw = localStorage.getItem(REMEMBER_KEY);
-    if (!raw) return null;
-    const d = JSON.parse(raw);
-    return {
-      username: decodeURIComponent(escape(atob(d.u))),
-      password: decodeURIComponent(escape(atob(d.p)))
-    };
-  } catch(e){ return null; }
-}
-function clearRememberedLogin() {
-  try { localStorage.removeItem(REMEMBER_KEY); } catch(e){}
-}
-
-/* ============ FETCH ============ */
-async function fetchCloud() {
-  const url = SCRIPT_URL + '?_=' + Date.now();
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 25000);
-  try {
-    const res = await fetch(url, { method:'GET', mode:'cors', cache:'no-store', redirect:'follow', signal: controller.signal });
-    clearTimeout(timer);
-    if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
-    const text = await res.text();
-    if (!text || text.trim() === '') throw new Error('Server trả về rỗng.');
-    try { return JSON.parse(text); }
-    catch (pe) { throw new Error('Server không trả JSON: ' + text.substring(0, 200)); }
-  } catch (err) {
-    clearTimeout(timer);
-    if (err.name === 'AbortError') throw new Error('Timeout 25 giây.');
-    if (err.message === 'Failed to fetch') {
-      throw new Error(
-        'Failed to fetch — không kết nối được server.\n\n' +
-        '1. Mở Apps Script → Run TEST_checkFolder → Allow\n' +
-        '2. Deploy → Manage → Who has access = Anyone\n' +
-        '3. Deploy → New version'
-      );
-    }
-    throw err;
+/* #416 */
+function jelly(list, onChange){
+  const th = list.querySelector('.u416-th'), tabs = [...list.querySelectorAll('.u416-tab')];
+  let c = 0;
+  function thumb(i, dir){
+    const t = tabs[i], W = list.clientWidth; if (!W) return;
+    th.style.setProperty('--tl', dir > 0 ? '.62s' : '.38s'); th.style.setProperty('--tr', dir > 0 ? '.38s' : '.62s');
+    th.style.setProperty('--l', t.offsetLeft + 'px'); th.style.setProperty('--r', (W - t.offsetLeft - t.offsetWidth) + 'px');
   }
+  function select(i, focus){
+    const d = i >= c ? 1 : -1, changed = i !== c;
+    tabs.forEach((t,k)=>{ t.setAttribute('aria-selected', String(k===i)); t.tabIndex = k===i ? 0 : -1; });
+    thumb(i, d); c = i;
+    if (changed && onChange) onChange(i, d);
+    if (focus) tabs[i].focus({preventScroll:true});
+  }
+  tabs.forEach((t,i)=>t.addEventListener('click',()=>select(i)));
+  list.addEventListener('keydown', e=>{
+    const n = tabs.length, to = e.key==='ArrowRight' ? c+1 : e.key==='ArrowLeft' ? c-1 : null;
+    if (to === null) return; e.preventDefault(); select((to+n)%n, true);
+  });
+  return { select, snap(i){ c = i; tabs.forEach((t,k)=>{ t.setAttribute('aria-selected', String(k===i)); t.tabIndex = k===i?0:-1; });
+    th.style.transition='none'; thumb(i,1); void th.offsetWidth; th.style.transition=''; }, get cur(){ return c; } };
 }
 
-function postViaIframe(data) {
-  return new Promise((resolve) => {
-    const iframeName = 'sync_' + Date.now() + '_' + Math.random().toString(36).slice(2);
-    const iframe = document.createElement('iframe');
-    iframe.name = iframeName;
-    iframe.style.cssText = 'position:absolute;width:0;height:0;border:0;visibility:hidden';
-    document.body.appendChild(iframe);
-    const form = document.createElement('form');
-    form.method = 'POST';
-    form.action = SCRIPT_URL;
-    form.target = iframeName;
-    form.style.display = 'none';
-    const input = document.createElement('input');
-    input.type = 'hidden';
-    input.name = 'data';
-    input.value = JSON.stringify(data);
-    form.appendChild(input);
-    document.body.appendChild(form);
-    let resolved = false;
-    const finish = () => {
-      if (resolved) return;
-      resolved = true;
-      setTimeout(() => {
-        try { document.body.removeChild(form); } catch(e){}
-        try { document.body.removeChild(iframe); } catch(e){}
-      }, 300);
-      resolve({ ok: true });
-    };
-    iframe.onload = () => setTimeout(finish, 200);
-    form.submit();
-    setTimeout(finish, 10000);
+/* ===== DỮ LIỆU LƯU TRỮ ===== */
+let cloud = null;
+let local = {history:{}};
+try { local = JSON.parse(localStorage.getItem(LS_KEY) || '{"history":{}}'); } catch(e){}
+const history = () => ({ ...(local.history||{}), ...((cloud && cloud.history) || {}) });
+
+async function loadCloud(){
+  setStatus('Đang kết nối Drive…','busy');
+  try{
+    const c = new AbortController(); const t = setTimeout(()=>c.abort(), 25000);
+    const r = await fetch(SCRIPT_URL+'?_='+Date.now(), {cache:'no-store', signal:c.signal});
+    clearTimeout(t);
+    cloud = JSON.parse(await r.text());
+    setStatus('Đã nối Drive','ok');
+  }catch(e){ cloud = null; setStatus('Chưa nối Drive · chỉ lưu trên máy','err'); }
+}
+function postCloud(data){
+  return new Promise(res=>{
+    const name='f'+Date.now(), f=document.createElement('iframe');
+    f.name=name; f.style.display='none'; document.body.appendChild(f);
+    const form=document.createElement('form'); form.method='POST'; form.action=SCRIPT_URL; form.target=name; form.style.display='none';
+    const i=document.createElement('input'); i.type='hidden'; i.name='data'; i.value=JSON.stringify(data);
+    form.appendChild(i); document.body.appendChild(form); form.submit();
+    setTimeout(()=>{form.remove();f.remove();res();},4000);
   });
 }
+let postT = 0;
+function persist(m, rec){
+  local.history = local.history || {}; local.history[m] = rec;
+  try { localStorage.setItem(LS_KEY, JSON.stringify(local)); } catch(e){}
+  if (!cloud){ setStatus('Chưa nối Drive · chỉ lưu trên máy','err'); return; }
+  cloud.history = {...(cloud.history||{}), [m]: rec};      // giữ nguyên tài khoản, mật khẩu, ngân hàng của app cũ
+  clearTimeout(postT); setStatus('Chờ lưu…','busy');
+  postT = setTimeout(async ()=>{ setStatus('Đang lưu lên Drive…','busy'); await postCloud(cloud); setStatus('Đã lưu lên Drive','ok'); }, 900);
+}
+const autosave = () => { if (S && S.ready) persist(curMonth, buildRec()); };
 
-/* ============ CLOUD ============ */
-function setCloudStatus(status, message) {
-  const badge = currentRole === 'user'
-    ? document.getElementById('cloudStatusUser')
-    : document.getElementById('cloudStatusAdmin');
-  if (!badge) return;
-  badge.classList.remove('synced','syncing','error');
-  const txt = badge.querySelector('.txt');
-  if (status === 'syncing') { badge.classList.add('syncing'); txt.innerText = message || 'Đang lưu...'; }
-  else if (status === 'synced') {
-    badge.classList.add('synced');
-    txt.innerText = 'Đã lưu ' + new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
-  } else if (status === 'error') { badge.classList.add('error'); txt.innerText = 'Lỗi kết nối'; }
-  else { txt.innerText = message || 'Chưa lưu'; }
+/* ===== CÀI ĐẶT: NGÂN HÀNG, TIỀN INTERNET ===== */
+const PREF_KEY = 'tdn_prefs';
+function getBank(){
+  const c = cloud && cloud.bankInfo; if (c && c.bankId && c.accountNo) return c;
+  try { const b = JSON.parse(localStorage.getItem(BANK_KEY)||'null'); if (b && b.bankId && b.accountNo) return b; } catch(e){}
+  return null;
 }
-function updateSettingsFooter(msg) {
-  const el = document.getElementById('settingsFooterInfo');
-  if (el) el.innerText = msg;
+function defInternet(){
+  const c = cloud && cloud.prefs && num(cloud.prefs.internet); if (c) return c;
+  try { const p = JSON.parse(localStorage.getItem(PREF_KEY)||'null'); if (p && num(p.internet)) return num(p.internet); } catch(e){}
+  return INTERNET_DEFAULT;
 }
-function syncSettingsFromDOM() {
-  if (currentRole !== 'admin') return;
-  const usersTbody = document.getElementById('usersBody');
-  if (usersTbody) {
-    const rows = usersTbody.querySelectorAll('tr');
-    const users = [];
-    rows.forEach(row => {
-      const inputs = row.querySelectorAll('input');
-      if (inputs.length >= 4) {
-        users.push({
-          username: inputs[0].value.trim(),
-          password: inputs[1].value,
-          roomName: inputs[2].value.trim(),
-          displayName: inputs[3].value
-        });
-      }
-    });
-    if (users.length > 0) storage.users = users;
-  }
-  const el = id => document.getElementById(id);
-  if (el('settingRoundElec')) {
-    storage.settings = {
-      roundElec: el('settingRoundElec').value,
-      roundWater: el('settingRoundWater').value,
-      roundRoomTotal: el('settingRoundRoomTotal').value
-    };
-  }
-  if (el('bankId')) {
-    storage.bankInfo = {
-      bankId: el('bankId').value,
-      accountNo: el('bankAccountNo').value.trim(),
-      accountName: el('bankAccountName').value.trim().toUpperCase(),
-      template: el('bankTemplate').value
-    };
-  }
-}
-async function saveAllToCloud(showAlert = false) {
-  syncSettingsFromDOM();
-  localStorage.setItem('app_dien_nuoc_data', JSON.stringify(storage));
-  setCloudStatus('syncing');
-  await postViaIframe(storage);
-  await new Promise(r => setTimeout(r, 1500));
-  try {
-    const cloudData = await fetchCloud();
-    const usersMatch = JSON.stringify(cloudData.users || []) === JSON.stringify(storage.users || []);
-    const settingsMatch = JSON.stringify(cloudData.settings || {}) === JSON.stringify(storage.settings || {});
-    const bankMatch = JSON.stringify(cloudData.bankInfo || {}) === JSON.stringify(storage.bankInfo || {});
-    lastSyncTime = new Date();
-    if (usersMatch && settingsMatch && bankMatch) {
-      setCloudStatus('synced');
-      if (showAlert) alert(`✅ Đã lưu và XÁC MINH trên Drive!\n\n• Users: ${(cloudData.users||[]).length}\n• Settings: OK\n• Bank: ${cloudData.bankInfo?.accountNo || 'chưa có'}\n• Tháng đã lưu: ${Object.keys(cloudData.history||{}).length}`);
-    } else {
-      setCloudStatus('error');
-      const diffs = [];
-      if (!usersMatch) diffs.push(`Users (server ${(cloudData.users||[]).length} ≠ local ${(storage.users||[]).length})`);
-      if (!settingsMatch) diffs.push(`Settings`);
-      if (!bankMatch) diffs.push(`BankInfo`);
-      if (showAlert) alert(`⚠️ POST đã gửi nhưng server chưa cập nhật!\n\nKhác: ${diffs.join(', ')}`);
+const bankName = id => BANKS[id] || ('Ngân hàng ' + id);
+function bankForm(back){
+  const b = getBank() || {}, ids = Object.keys(BANKS); if (b.bankId && !BANKS[b.bankId]) ids.push(b.bankId);
+  cur = 'bank';
+  sheet.open(`<div class="sh-head"><h2 class="l">Cài đặt</h2><button class="ib" id="shX" aria-label="Đóng">${ICON_X}</button></div>
+    <p class="set-t">Tài khoản nhận tiền</p>
+    <p class="sub">Dùng để tạo mã QR cho từng phòng.</p>
+    <div class="fld"><label for="bkId">Ngân hàng</label><select class="inp" id="bkId">${b.bankId?'':'<option value="">Chọn ngân hàng…</option>'}${ids.map(k=>`<option value="${k}"${k===b.bankId?' selected':''}>${esc(bankName(k))}</option>`).join('')}</select></div>
+    <div class="fld" style="margin-top:10px"><label for="bkNo">Số tài khoản</label><input class="inp" id="bkNo" inputmode="numeric" autocomplete="off" value="${esc(b.accountNo||'')}"></div>
+    <div class="fld" style="margin-top:10px"><label for="bkName">Tên chủ tài khoản (không dấu)</label><input class="inp" id="bkName" autocomplete="off" autocapitalize="characters" value="${esc(b.accountName||'')}"></div>
+    <p class="set-t">Tiền internet mỗi phòng</p>
+    <p class="sub">Áp dụng cho các tháng mới. Tháng đã lưu giữ nguyên.</p>
+    <div class="fld"><div class="inp-unit" data-u="đ"><input class="inp" id="stNet" inputmode="numeric" autocomplete="off" value="${fmt(defInternet())}"></div></div>
+    <p class="set-t">Kết nối</p>
+    <div class="lines"><div class="line"><span>Google Drive</span><b>${cloud ? 'Đã nối' : 'Chưa nối · chỉ lưu trên máy'}</b></div></div>
+    <div class="row2"><button class="btn primary" type="button" id="bkSave">Lưu cài đặt</button></div>`);
+  const net = $('stNet'); net.addEventListener('input', ()=>{ const n = num(net.value); net.value = n ? fmt(n) : ''; });
+  $('shX').onclick = ()=> back ? back() : sheet.close();
+  $('bkSave').onclick = async ()=>{
+    const bankId = $('bkId').value, accountNo = $('bkNo').value.replace(/\D/g,''), accountName = noTone($('bkName').value.trim()).toUpperCase(), internet = num(net.value);
+    if (!bankId || accountNo.length < 6 || !accountName) return toast('Chọn ngân hàng, nhập số tài khoản và tên chủ tài khoản', true);
+    if (!internet) return toast('Nhập tiền internet mỗi phòng', true);
+    const bank = {bankId, accountNo, accountName, template:'compact'};
+    try { localStorage.setItem(BANK_KEY, JSON.stringify(bank)); localStorage.setItem(PREF_KEY, JSON.stringify({internet})); } catch(e){}
+    if (cloud){
+      cloud.bankInfo = bank; cloud.prefs = {internet};
+      setStatus('Đang lưu lên Drive…','busy'); await postCloud(cloud); setStatus('Đã lưu lên Drive','ok');
     }
-  } catch (ve) {
-    setCloudStatus('synced');
-    if (showAlert) alert("✅ Đã gửi dữ liệu lên Drive!");
-  }
-}
-function scheduleCloudSave() {
-  if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
-  updateSettingsFooter('Đang đồng bộ...');
-  cloudSaveTimer = setTimeout(async () => {
-    await saveAllToCloud(false);
-    updateSettingsFooter('Đã đồng bộ lúc ' + new Date().toLocaleTimeString('vi-VN'));
-  }, 900);
-}
-function onSettingChange() {
-  if (currentRole !== 'admin') return;
-  storage.settings = {
-    roundElec: document.getElementById('settingRoundElec').value,
-    roundWater: document.getElementById('settingRoundWater').value,
-    roundRoomTotal: document.getElementById('settingRoundRoomTotal').value
+    if (!history()[curMonth]){ M.internet = internet; syncInputs(); calc(); }      // tháng chưa lưu thì lấy giá mới
+    toast('Đã lưu cài đặt'); if (back) back(); else sheet.close();
   };
-  storage.bankInfo = {
-    bankId: document.getElementById('bankId').value,
-    accountNo: document.getElementById('bankAccountNo').value.trim(),
-    accountName: document.getElementById('bankAccountName').value.trim().toUpperCase(),
-    template: document.getElementById('bankTemplate').value
-  };
-  localStorage.setItem('app_dien_nuoc_data', JSON.stringify(storage));
-  calculate();
-  scheduleCloudSave();
-}
-async function saveUsersNow() {
-  if (currentRole !== 'admin') return;
-  await saveAllToCloud(true);
-}
-async function testCloudConnection() {
-  showLoading("Đang test kết nối...");
-  try {
-    const res = await fetch(SCRIPT_URL + '?action=test&_=' + Date.now(), { cache: 'no-store' });
-    const data = await res.json();
-    hideLoading();
-    if (data && data.ok) {
-      alert([
-        '✅ KẾT NỐI DRIVE OK','',
-        '• Users: ' + data.userCount,
-        '• Tháng đã lưu: ' + data.historyMonths,
-        '• Settings: ' + JSON.stringify(data.settings),
-        '• Bank STK: ' + (data.bankInfo?.accountNo || 'chưa có'),
-        '• Admin pass: ' + (data.hasAdminPass ? 'Có' : 'Không')
-      ].join('\n'));
-    } else {
-      alert('⚠️ Server phản hồi: ' + JSON.stringify(data).substring(0, 300));
-    }
-  } catch (err) {
-    hideLoading();
-    alert('❌ Không kết nối được:\n\n' + err.message);
-  }
 }
 
-/* ============ AUTH ============ */
-async function handleLogin(silent = false) {
-  const u = document.getElementById('loginUser').value.trim();
-  const p = document.getElementById('loginPass').value.trim();
-  if (!u || !p) {
-    if (!silent) alert("Vui lòng nhập đầy đủ!");
-    return false;
-  }
-  const btn = document.getElementById('loginBtn');
-  if (btn) { btn.disabled = true; btn.innerText = 'Đang đăng nhập...'; }
-  try {
-    const data = await fetchCloud();
-    if (data) {
-      if (data.adminPassword) storage.adminPassword = data.adminPassword;
-      if (Array.isArray(data.users) && data.users.length > 0) storage.users = data.users;
-      if (data.settings) storage.settings = { ...storage.settings, ...data.settings };
-      if (data.bankInfo) storage.bankInfo = { ...storage.bankInfo, ...data.bankInfo };
-      if (data.history) storage.history = { ...storage.history, ...data.history };
-      localStorage.setItem('app_dien_nuoc_data', JSON.stringify(storage));
-    }
-  } catch(e) { console.warn('Sync login failed:', e.message); }
-  if (btn) { btn.disabled = false; btn.innerText = 'Đăng nhập'; }
-
-  let loggedIn = false;
-  if (u === 'admin') {
-    if (p === (storage.adminPassword || '123456')) {
-      currentRole = 'admin'; currentUsername = 'admin'; loggedIn = true;
-    } else { if (!silent) alert("Sai mật khẩu Admin!"); }
-  } else {
-    const found = (storage.users || []).find(x => x.username === u);
-    if (found && found.password === p) {
-      currentRole = 'user'; currentUsername = u; loggedIn = true;
-    } else { if (!silent) alert("Sai tên đăng nhập hoặc mật khẩu!"); }
-  }
-  if (!loggedIn) {
-    if (silent) {
-      clearRememberedLogin();
-      const cb = document.getElementById('rememberMe');
-      if (cb) cb.checked = false;
-    }
-    return false;
-  }
-  if (document.getElementById('rememberMe').checked) saveRememberedLogin(u, p);
-  else clearRememberedLogin();
-  sessionStorage.setItem('current_role', currentRole);
-  sessionStorage.setItem('current_user', currentUsername);
-  document.getElementById('lockScreen').style.display = 'none';
-  document.getElementById('loginPass').value = '';
-  document.getElementById('loginUser').value = '';
-  applyRolePermissions();
-  initAppData();
-  return true;
-}
-function handleLogout() {
-  sessionStorage.removeItem('current_role');
-  sessionStorage.removeItem('current_user');
-  currentRole = null;
-  currentUsername = '';
-  document.getElementById('loginPass').value = '';
-  document.getElementById('mainApp').style.display = 'none';
-  document.getElementById('userBillView').style.display = 'none';
-  document.getElementById('lockScreen').style.display = 'flex';
-  const r = getRememberedLogin();
-  if (r) {
-    document.getElementById('loginUser').value = r.username;
-    document.getElementById('loginPass').value = r.password;
-    document.getElementById('rememberMe').checked = true;
-  }
-}
-function applyRolePermissions() {
-  if (currentRole === 'admin') {
-    document.getElementById('mainApp').style.display = 'block';
-    document.getElementById('userBillView').style.display = 'none';
-    setInputsDisabled(false);
-    renderUsers();
-    renderHistory();
-    switchAppTab('home');
-  } else {
-    document.getElementById('mainApp').style.display = 'none';
-    document.getElementById('userBillView').style.display = 'block';
-    renderUserBill();
-  }
-}
-function setInputsDisabled(d) {
-  document.querySelectorAll('#totalElecCost,#totalWaterCost,#internetCost').forEach(el => el.disabled = d);
-  document.querySelectorAll('#roomsBody input').forEach(el => el.disabled = d);
-}
-function initAppData() {
-  const m = currentMonthStr();
-  const selMonth = document.getElementById('selectedMonth');
-  if (selMonth && !selMonth.value) selMonth.value = m;
-  if (storage.settings) {
-    document.getElementById('settingRoundElec').value = storage.settings.roundElec || 'ceil1000';
-    document.getElementById('settingRoundWater').value = storage.settings.roundWater || 'ceil1000';
-    document.getElementById('settingRoundRoomTotal').value = storage.settings.roundRoomTotal || 'ceil1000';
-  }
-  if (storage.bankInfo) {
-    document.getElementById('bankId').value = storage.bankInfo.bankId || '970436';
-    document.getElementById('bankAccountNo').value = storage.bankInfo.accountNo || '';
-    document.getElementById('bankAccountName').value = storage.bankInfo.accountName || '';
-    document.getElementById('bankTemplate').value = storage.bankInfo.template || 'compact2';
-  }
-  setCloudStatus('synced', 'Sẵn sàng');
-  // Load theo logic thông minh
-  onMonthChange();
-  renderRoomsManage();
-}
-
-/* ============ NAV ============ */
-function switchAppTab(name) {
-  document.querySelectorAll('.app-tab').forEach(el => el.classList.toggle('active', el.dataset.tabContent === name));
-  document.querySelectorAll('.nav-tab').forEach(el => el.classList.toggle('active', el.dataset.tab === name));
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-function switchSettingsTab(name, btn) {
-  document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('.sub-tab-content').forEach(c => c.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById('subtab-' + name).classList.add('active');
-}
-
-/* ============ HELPERS ============ */
-function showLoading(t) {
-  const el = document.getElementById('loadingIndicator');
-  el.innerText = t; el.classList.add('show');
-}
-function hideLoading() { document.getElementById('loadingIndicator').classList.remove('show'); }
-function handleInputFormatted(el) {
-  if (currentRole !== 'admin') return;
-  let caret = el.selectionStart;
-  let origLen = el.value.length;
-  el.value = formatNumber(el.value);
-  caret += (el.value.length - origLen);
-  el.setSelectionRange(caret, caret);
-}
-
-/* ============================================================
-   LOGIC CHỌN THÁNG THÔNG MINH
-   ============================================================ */
-function onMonthChange() {
-  const month = document.getElementById('selectedMonth').value;
-  if (!month) return;
-
-  // CASE 1: Đã có data → load từ history
-  if (storage.history[month]) {
-    loadDataFromMonth(month);
-    updateMonthStatus(month);
-    return;
-  }
-
-  // CASE 2: Chưa có data → tạo mới dựa trên tháng liền trước
-  const prevStr = prevMonthStr(month);
-  const prevData = storage.history[prevStr];
-
-  if (prevData) {
-    // Copy số mới tháng trước làm số cũ tháng này, số mới = 0 cho admin nhập
-    currentRooms = prevData.rooms.map(pr => ({
-      name: pr.name,
-      oldElec: pr.newElec || 0,
-      newElec: 0,
-      oldWater: pr.newWater || 0,
-      newWater: 0,
-      paymentStatus: 'unpaid'
-    }));
-    document.getElementById('totalElecCost').value = '';
-    document.getElementById('totalWaterCost').value = '';
-    document.getElementById('internetCost').value = prevData.internetCost || '70.000';
-  } else {
-    // Không có gì → reset hoàn toàn về default với số 0
-    currentRooms = JSON.parse(JSON.stringify(defaultRooms));
-    currentRooms.forEach(r => {
-      r.oldElec = 0; r.newElec = 0;
-      r.oldWater = 0; r.newWater = 0;
-      r.paymentStatus = 'unpaid';
+/* ===== SỐ CUỘN (#098) ===== */
+let shown = '';
+function rollDigits(str){
+  const box = $('grandNum');
+  let cols = box.querySelectorAll('.u098-col');
+  if (shown.replace(/\d/g,'0') !== str.replace(/\d/g,'0')){
+    box.innerHTML = '';
+    str.split('').forEach((ch,i)=>{
+      const s = document.createElement('span');
+      if (/\d/.test(ch)){ s.className='u098-col'; s.style.setProperty('--d',0); s.style.setProperty('--i',i);
+        s.innerHTML = '0123456789'.split('').map(d=>`<span>${d}</span>`).join(''); }
+      else { s.className = 'u098-sym' + (ch==='đ' ? ' sm' : ''); s.textContent = ch; }
+      box.appendChild(s);
     });
-    document.getElementById('totalElecCost').value = '';
-    document.getElementById('totalWaterCost').value = '';
-    document.getElementById('internetCost').value = '70.000';
+    void box.offsetWidth; cols = box.querySelectorAll('.u098-col');
   }
-
-  renderTable();
-  calculate();
-  updateMonthStatus(month);
+  let j = 0;
+  str.split('').forEach(ch=>{ if (/\d/.test(ch)) cols[j++].style.setProperty('--d', ch); });
+  shown = str; box.setAttribute('aria-label', str);
 }
 
-function updateMonthStatus(month) {
-  const badge = document.getElementById('monthStatusBadge');
-  if (!badge || !month) return;
-  const curM = currentMonthStr();
-  const hasData = !!storage.history[month];
+/* ===== TRẠNG THÁI THÁNG ĐANG XEM ===== */
+let curMonth = '', S = null;
+let paid = [false,false,false,false], paidAt = [null,null,null,null];
+const blank = () => ({elecCost:0,waterCost:0,totE:0,totW:0,internet:defInternet(),netReal:0,
+  r:ROOMS.map(()=>({oe:0,ne:null,ow:0,nw:null}))});
+let M = blank();
 
-  badge.classList.remove('current','past','future','has');
-
-  if (month > curM) {
-    badge.innerText = 'Tháng tương lai';
-    badge.classList.add('future');
-  } else if (month === curM) {
-    badge.innerText = hasData ? 'Tháng này · Đã nhập' : 'Tháng này · Chưa nhập';
-    badge.classList.add('current');
-    if (hasData) badge.classList.add('has');
+function loadMonth(){
+  const h = history(), rec = h[curMonth];
+  $('mLabel').textContent = monthLabel(curMonth);
+  M = blank();
+  if (rec){
+    M.elecCost = num(rec.totalElecCost); M.waterCost = num(rec.totalWaterCost); M.totE = num(rec.totalElecUnits); M.totW = num(rec.totalWaterUnits);
+    M.netReal = num(rec.internetReal); M.internet = num(rec.internetCost) || defInternet();
+    ROOMS.forEach((n,i)=>{ const r=(rec.rooms||[]).find(x=>x.name===n)||{};
+      M.r[i] = {oe:r.oldElec||0, ne:r.newElec||null, ow:r.oldWater||0, nw:r.newWater||null};
+      paid[i]=r.paymentStatus==='paid'; paidAt[i]=paid[i]?(r.paidAt||null):null; });
   } else {
-    badge.innerText = hasData ? 'Đã nhập' : 'Chưa nhập';
-    badge.classList.add('past');
-    if (hasData) badge.classList.add('has');
+    const prev = Object.keys(h).filter(k=>k<curMonth).sort().pop(), p = prev ? h[prev] : null;
+    ROOMS.forEach((n,i)=>{ const r = p ? (p.rooms||[]).find(x=>x.name===n) : null;
+      M.r[i] = {oe:r?r.newElec:0, ne:null, ow:r?r.newWater:0, nw:null}; paid[i]=false; paidAt[i]=null; });
   }
+  syncInputs(); calc();
+}
+function stepMonth(d){
+  const [y,mm] = curMonth.split('-').map(Number), dt = new Date(y, mm-1+d, 1);
+  curMonth = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}`; loadMonth();
+}
+function buildRec(){
+  return { month:curMonth, totalElecCost:fmt(M.elecCost), totalWaterCost:fmt(M.waterCost), internetCost:fmt(M.internet),
+    totalElecUnits: M.totE?fmt(M.totE):'', totalWaterUnits: M.totW?fmt(M.totW):'', internetReal: M.netReal?fmt(M.netReal):'',
+    rooms:S.rooms.map((r,i)=>({name:r.name,oldElec:r.oldElec,newElec:r.newElec,oldWater:r.oldWater,newWater:r.newWater,
+      elecUsed:r.elecUsed,waterUsed:r.waterUsed,roundedCost:fmt(r.total)+' đ',paymentStatus:paid[i]?'paid':'unpaid',...(paid[i]&&paidAt[i]?{paidAt:paidAt[i]}:{})})),
+    sumElecUsed:fmt(S.sE)+' số', unitPriceElec:fmt(S.uE)+' đ', sumWaterUsed:fmt(S.sW)+' khối', unitPriceWater:fmt(S.uW)+' đ', grandTotal:fmt(S.grand)+' đ' };
 }
 
-/* ============ STATUS ============ */
-const STATUS_LABEL = { unpaid:'Chưa', notified:'Báo rồi', paid:'Đã thu' };
-function getStatus(room) { return room.paymentStatus || 'unpaid'; }
-function cyclePaymentStatus(roomName) {
-  if (currentRole !== 'admin') return;
-  const month = document.getElementById('selectedMonth').value;
-  if (!month) return;
-  const data = storage.history[month];
-  if (!data) { alert('Vui lòng lưu tháng trước rồi mới đánh dấu thanh toán.'); return; }
-  const room = data.rooms.find(r => r.name === roomName);
-  if (!room) return;
-  const cur = getStatus(room);
-  let next;
-  if (cur === 'paid') next = 'unpaid';
-  else if (cur === 'notified') next = 'paid';
-  else next = 'paid';
-  room.paymentStatus = next;
-  if (next === 'paid') room.paidAt = new Date().toISOString();
-  else delete room.paidAt;
-  if (next === 'unpaid') delete room.notifiedAt;
-  const cr = currentRooms.find(r => r.name === roomName);
-  if (cr) {
-    cr.paymentStatus = next;
-    cr.paidAt = room.paidAt;
-    cr.notifiedAt = room.notifiedAt;
-  }
-  localStorage.setItem('app_dien_nuoc_data', JSON.stringify(storage));
-  renderTable();
-  renderHistory();
-  scheduleCloudSave();
-}
-
-/* ============ ĐỔI MK ============ */
-function changeAdminPassword() {
-  if (currentRole !== 'admin') return;
-  const oldPass = document.getElementById('oldAdminPass').value;
-  const newPass = document.getElementById('newAdminPass').value;
-  const confirmPass = document.getElementById('confirmAdminPass').value;
-  if (!oldPass || !newPass || !confirmPass) { alert("Vui lòng nhập đầy đủ 3 ô!"); return; }
-  if (oldPass !== (storage.adminPassword || '123456')) { alert("Mật khẩu hiện tại không đúng!"); return; }
-  if (newPass.length < 4) { alert("Mật khẩu mới phải có ít nhất 4 ký tự!"); return; }
-  if (newPass !== confirmPass) { alert("Xác nhận không khớp!"); return; }
-  storage.adminPassword = newPass;
-  localStorage.setItem('app_dien_nuoc_data', JSON.stringify(storage));
-  document.getElementById('oldAdminPass').value = '';
-  document.getElementById('newAdminPass').value = '';
-  document.getElementById('confirmAdminPass').value = '';
-  const r = getRememberedLogin();
-  if (r && r.username === 'admin') saveRememberedLogin('admin', newPass);
-  updateSettingsFooter('Đang đồng bộ mật khẩu mới...');
-  scheduleCloudSave();
-  alert("Đã đổi mật khẩu Admin!");
-}
-
-/* ============ USERS ============ */
-function renderUsers() {
-  const tbody = document.getElementById('usersBody');
-  if (!tbody) return;
-  tbody.innerHTML = '';
-  (storage.users || []).forEach((u, idx) => {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td><input type="text" value="${u.username || ''}" onchange="updateUser(${idx},'username',this.value)"></td>
-      <td><input type="text" value="${u.password || ''}" onchange="updateUser(${idx},'password',this.value)"></td>
-      <td><input type="text" value="${u.roomName || ''}" onchange="updateUser(${idx},'roomName',this.value)"></td>
-      <td><input type="text" value="${u.displayName || ''}" onchange="updateUser(${idx},'displayName',this.value)"></td>
-      <td><button class="fb-btn fb-btn-danger fb-btn-sm" onclick="removeUser(${idx})">
-        <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-      </button></td>`;
-    tbody.appendChild(tr);
+/* ===== TÍNH TIỀN ===== */
+function calc(){
+  let sE=0, sW=0;
+  const used = M.r.map(x=>{
+    const hasE = x.ne!=null, hasW = x.nw!=null;
+    const e = hasE ? x.ne-x.oe : 0, w = hasW ? x.nw-x.ow : 0;
+    sE += Math.max(0,e); sW += Math.max(0,w);
+    return {e:Math.max(0,e), w:Math.max(0,w), neg:e<0||w<0, any:hasE||hasW, ok:hasE&&hasW&&e>=0&&w>=0};
   });
-}
-function updateUser(idx, field, val) {
-  if (currentRole !== 'admin') return;
-  if (!storage.users[idx]) return;
-  if (field === 'username') {
-    const v = (val || '').trim();
-    if (v === 'admin') { alert("Không thể đặt là 'admin'!"); renderUsers(); return; }
-    storage.users[idx][field] = v;
-  } else storage.users[idx][field] = val;
-  localStorage.setItem('app_dien_nuoc_data', JSON.stringify(storage));
-  scheduleCloudSave();
-}
-function addUser() {
-  if (currentRole !== 'admin') return;
-  storage.users.push({
-    username: 'phong' + (storage.users.length + 1),
-    password: '123',
-    roomName: 'Phòng ' + (storage.users.length + 1),
-    displayName: 'Khách thuê'
+  const divE = M.totE || sE, divW = M.totW || sW;
+  const miss = [];
+  if (!M.elecCost) miss.push('tổng tiền điện'); if (!M.waterCost) miss.push('tổng tiền nước');
+  used.forEach((u,i)=>{ if (!u.ok) miss.push('số mới ' + ROOMS[i].toLowerCase()); });
+  const ready = miss.length === 0 && sE > 0 && sW > 0;
+  const uE = ceilTo(divE ? M.elecCost/divE : 0, ROUND_ELEC), uW = ceilTo(divW ? M.waterCost/divW : 0, ROUND_WATER);
+  let grand = 0;
+  const rs = used.map((u,i)=>{
+    const ce=u.e*uE, cw=u.w*uW, total=ceilTo(ce+cw+M.internet, ROUND_ROOM); grand += total;
+    const r = M.r[i];
+    return {name:ROOMS[i],oldElec:r.oe,newElec:r.ne||0,oldWater:r.ow,newWater:r.nw||0,elecUsed:u.e,waterUsed:u.w,elecCost:ce,waterCost:cw,total,neg:u.neg,any:u.any,ok:u.ok};
   });
-  localStorage.setItem('app_dien_nuoc_data', JSON.stringify(storage));
-  renderUsers();
-  scheduleCloudSave();
+  S = {ready,miss,sE,sW,uE,uW,grand,margin:grand-M.elecCost-M.waterCost-M.netReal,rooms:rs};
+  render();
 }
-function removeUser(idx) {
-  if (currentRole !== 'admin') return;
-  if (!confirm(`Xóa tài khoản "${storage.users[idx]?.username}"?`)) return;
-  storage.users.splice(idx, 1);
-  localStorage.setItem('app_dien_nuoc_data', JSON.stringify(storage));
-  renderUsers();
-  scheduleCloudSave();
+/* sau mỗi lần gõ */
+function changed(){ calc(); autosave(); liveSheet(); }
+
+/* ===== Ô NHẬP GẮN VỚI DỮ LIỆU ===== */
+function bindNum(id, get, set){
+  const el = $(id), v = get(); el.value = v ? fmt(v) : '';
+  el.addEventListener('input', ()=>{ const n = num(el.value); el.value = n ? fmt(n) : ''; set(n, el.value === ''); changed(); });
 }
-
-/* ============ TABLE ============ */
-function renderTable() {
-  const tbody = document.getElementById('roomsBody');
-  tbody.innerHTML = '';
-  currentRooms.forEach((r, idx) => {
-    const eUsed = Math.max(0, (r.newElec||0) - (r.oldElec||0));
-    const wUsed = Math.max(0, (r.newWater||0) - (r.oldWater||0));
-    const isDis = currentRole !== 'admin' ? 'disabled' : '';
-    const status = getStatus(r);
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td><input type="text" class="input-name" value="${r.name}" onchange="updateRoom(${idx},'name',this.value)" ${isDis}></td>
-      <td><input type="text" value="${formatNumber(r.oldElec)}" oninput="handleInputFormatted(this)" onchange="updateRoom(${idx},'oldElec',this.value)" ${isDis}></td>
-      <td><input type="text" value="${formatNumber(r.newElec)}" oninput="handleInputFormatted(this)" onchange="updateRoom(${idx},'newElec',this.value)" ${isDis}></td>
-      <td class="cell-used" id="usedElec_${idx}">${formatNumber(eUsed)}</td>
-      <td><input type="text" value="${formatNumber(r.oldWater)}" oninput="handleInputFormatted(this)" onchange="updateRoom(${idx},'oldWater',this.value)" ${isDis}></td>
-      <td><input type="text" value="${formatNumber(r.newWater)}" oninput="handleInputFormatted(this)" onchange="updateRoom(${idx},'newWater',this.value)" ${isDis}></td>
-      <td class="cell-used" id="usedWater_${idx}">${formatNumber(wUsed)}</td>
-      <td class="cell-raw" id="rawTotal_${idx}">0 đ</td>
-      <td class="cell-total" id="roundedTotal_${idx}">0 đ</td>
-      <td><button class="status-badge ${status}" onclick="cyclePaymentStatus('${r.name.replace(/'/g,"\\'")}')">${STATUS_LABEL[status]}</button></td>
-      <td class="admin-only"><button class="fb-btn fb-btn-danger fb-btn-sm" onclick="removeRoom(${idx})">
-        <svg class="svg-icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button></td>`;
-    tbody.appendChild(tr);
-  });
-  renderRoomsManage();
+const links = [];
+function link(id, get, set){
+  const el = $(id); links.push([el, get]);
+  el.addEventListener('input', ()=>{ const n = num(el.value); el.value = n ? fmt(n) : ''; set(n, el.value === ''); changed(); });
 }
-function updateRoom(idx, field, val) {
-  if (currentRole !== 'admin') return;
-  if (field === 'name') currentRooms[idx][field] = val;
-  else currentRooms[idx][field] = parseNumber(val);
-  renderTable();
-  calculate();
-}
-function addRoom() {
-  if (currentRole !== 'admin') return;
-  const nextNum = currentRooms.length + 1;
-  currentRooms.push({ name:`Phòng ${nextNum}`, oldElec:0, newElec:0, oldWater:0, newWater:0, paymentStatus:'unpaid' });
-  renderTable();
-  calculate();
-  renderRoomsManage();
-  alert(`Đã thêm "Phòng ${nextNum}". Vào trang chủ để nhập chỉ số.`);
-}
-function removeRoom(idx) {
-  if (currentRole !== 'admin') return;
-  if (confirm("Xóa phòng này?")) {
-    currentRooms.splice(idx, 1);
-    renderTable();
-    calculate();
-    renderRoomsManage();
-  }
-}
+function syncInputs(){ links.forEach(([el,get])=>{ const v = get(); el.value = v ? fmt(v) : ''; }); }
+function liveSheet(){}
 
-/* Render danh sách phòng trong tab Cài đặt */
-function renderRoomsManage() {
-  const tbody = document.getElementById('roomsManageBody');
-  if (!tbody) return;
-  tbody.innerHTML = '';
-  if (currentRooms.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="4" style="color:var(--text2);padding:20px">Chưa có phòng nào</td></tr>';
-    return;
-  }
-  currentRooms.forEach((r, idx) => {
-    const status = getStatus(r);
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td><strong>${r.name}</strong></td>
-      <td>${formatNumber(r.oldElec || 0)} / ${formatNumber(r.oldWater || 0)}</td>
-      <td><span class="status-badge ${status}" style="cursor:default">${STATUS_LABEL[status]}</span></td>
-      <td><button class="fb-btn fb-btn-danger fb-btn-sm" onclick="removeRoom(${idx})">
-        <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-      </button></td>`;
-    tbody.appendChild(tr);
-  });
-}
-
-/* ============ CALCULATE ============ */
-function applyRoundingRule(val, rule) {
-  if (rule === 'ceil1000') return Math.ceil(val/1000)*1000;
-  if (rule === 'ceil500') return Math.ceil(val/500)*500;
-  if (rule === 'ceil100') return Math.ceil(val/100)*100;
-  if (rule === 'round1000') return Math.round(val/1000)*1000;
-  return Math.round(val);
-}
-function calculate() {
-  const totalElec = parseNumber(document.getElementById('totalElecCost').value);
-  const totalWater = parseNumber(document.getElementById('totalWaterCost').value);
-  const internet = parseNumber(document.getElementById('internetCost').value);
-  const ruleElec = document.getElementById('settingRoundElec').value;
-  const ruleWater = document.getElementById('settingRoundWater').value;
-  const ruleRoomTotal = document.getElementById('settingRoundRoomTotal').value;
-
-  let sumElec = 0, sumWater = 0;
-  currentRooms.forEach((r, idx) => {
-    const e = Math.max(0, (r.newElec||0) - (r.oldElec||0));
-    const w = Math.max(0, (r.newWater||0) - (r.oldWater||0));
-    sumElec += e; sumWater += w;
-    const elE = document.getElementById(`usedElec_${idx}`);
-    const elW = document.getElementById(`usedWater_${idx}`);
-    if (elE) elE.innerText = formatNumber(e);
-    if (elW) elW.innerText = formatNumber(w);
-  });
-
-  document.getElementById('valTotalElecUsed').innerText = `${formatNumber(sumElec)} số`;
-  document.getElementById('valTotalWaterUsed').innerText = `${formatNumber(sumWater)} khối`;
-
-  const finalUnitElec = applyRoundingRule(sumElec > 0 ? totalElec/sumElec : 0, ruleElec);
-  const finalUnitWater = applyRoundingRule(sumWater > 0 ? totalWater/sumWater : 0, ruleWater);
-
-  document.getElementById('valUnitPriceElec').innerText = `${formatNumber(finalUnitElec)} đ`;
-  document.getElementById('valUnitPriceWater').innerText = `${formatNumber(finalUnitWater)} đ`;
-
-  let grandTotal = 0;
-  currentRooms.forEach((r, idx) => {
-    const e = Math.max(0, (r.newElec||0) - (r.oldElec||0));
-    const w = Math.max(0, (r.newWater||0) - (r.oldWater||0));
-    const rawCost = (e * finalUnitElec) + (w * finalUnitWater) + internet;
-    const roundedCost = applyRoundingRule(rawCost, ruleRoomTotal);
-    grandTotal += roundedCost;
-    const elRaw = document.getElementById(`rawTotal_${idx}`);
-    const elRounded = document.getElementById(`roundedTotal_${idx}`);
-    if (elRaw) elRaw.innerText = `${formatNumber(rawCost)} đ`;
-    if (elRounded) elRounded.innerText = `${formatNumber(roundedCost)} đ`;
-  });
-
-  document.getElementById('valGrandTotal').innerText = `${formatNumber(grandTotal)} đ`;
-}
-
-/* ============ ROLLOVER ============ */
-function rollOverPreviousMonth() {
-  if (currentRole !== 'admin') return;
-  const month = document.getElementById('selectedMonth').value;
-  if (!month) return;
-  const prevStr = prevMonthStr(month);
-  if (!storage.history[prevStr]) {
-    alert(`Không tìm thấy dữ liệu đã lưu của ${formatMonthLong(prevStr)}.`);
-    return;
-  }
-  const prevData = storage.history[prevStr];
-  currentRooms = currentRooms.map(r => {
-    const pr = prevData.rooms.find(p => p.name === r.name);
-    if (pr) return { ...r, oldElec:pr.newElec, newElec:pr.newElec, oldWater:pr.newWater, newWater:pr.newWater };
-    return r;
-  });
-  renderTable();
-  calculate();
-  alert(`Đã nạp số cuối ${formatMonthLong(prevStr)} làm số cũ cho ${formatMonthLong(month)}.`);
-}
-
-/* ============ SAVE MONTH ============ */
-async function saveMonthData() {
-  if (currentRole !== 'admin') return;
-  calculate();
-  const month = document.getElementById('selectedMonth').value;
-  if (!month) { alert("Vui lòng chọn tháng!"); return; }
-
-  const oldData = storage.history[month];
-  const roomsSnapshot = currentRooms.map((r, idx) => {
-    const e = Math.max(0, (r.newElec||0) - (r.oldElec||0));
-    const w = Math.max(0, (r.newWater||0) - (r.oldWater||0));
-    const oldRoom = oldData ? oldData.rooms.find(o => o.name === r.name) : null;
-    return {
-      ...r, elecUsed:e, waterUsed:w,
-      roundedCost: document.getElementById(`roundedTotal_${idx}`)?.innerText || '0 đ',
-      paymentStatus: r.paymentStatus || oldRoom?.paymentStatus || 'unpaid',
-      notifiedAt: r.notifiedAt || oldRoom?.notifiedAt,
-      paidAt: r.paidAt || oldRoom?.paidAt
-    };
-  });
-
-  storage.history[month] = {
-    month,
-    totalElecCost: document.getElementById('totalElecCost').value,
-    totalWaterCost: document.getElementById('totalWaterCost').value,
-    internetCost: document.getElementById('internetCost').value,
-    rooms: roomsSnapshot,
-    sumElecUsed: document.getElementById('valTotalElecUsed').innerText,
-    unitPriceElec: document.getElementById('valUnitPriceElec').innerText,
-    sumWaterUsed: document.getElementById('valTotalWaterUsed').innerText,
-    unitPriceWater: document.getElementById('valUnitPriceWater').innerText,
-    grandTotal: document.getElementById('valGrandTotal').innerText
-  };
-  localStorage.setItem('app_dien_nuoc_data', JSON.stringify(storage));
-  renderHistory();
-  updateMonthStatus(month);
-
-  showLoading("Đang ghi lên Drive...");
-  await postViaIframe(storage);
-  await new Promise(r => setTimeout(r, 1500));
-
-  try {
-    const cloudData = await fetchCloud();
-    hideLoading();
-    lastSyncTime = new Date();
-    if (cloudData.history && cloudData.history[month]) {
-      setCloudStatus('synced');
-      alert(`✅ Đã lưu ${formatMonthLong(month)} lên Drive!`);
-    } else {
-      setCloudStatus('error');
-      alert(`⚠️ Chưa xác minh được trên server.`);
-    }
-  } catch (ve) {
-    hideLoading();
-    setCloudStatus('synced');
-    alert(`Đã gửi ${formatMonthLong(month)} lên Drive!`);
-  }
-}
-
-/* ============ SYNC ============ */
-async function syncFromCloud(silent = false) {
-  if (!silent) showLoading("Đang nạp từ Drive...");
-  else setCloudStatus('syncing');
-  try {
-    const data = await fetchCloud();
-    if (data) {
-      if (data.history) storage.history = { ...storage.history, ...data.history };
-      if (data.settings) storage.settings = { ...storage.settings, ...data.settings };
-      if (data.adminPassword) storage.adminPassword = data.adminPassword;
-      if (Array.isArray(data.users) && data.users.length > 0) storage.users = data.users;
-      if (data.bankInfo) storage.bankInfo = { ...storage.bankInfo, ...data.bankInfo };
-      localStorage.setItem('app_dien_nuoc_data', JSON.stringify(storage));
-
-      if (storage.settings) {
-        document.getElementById('settingRoundElec').value = storage.settings.roundElec || 'ceil1000';
-        document.getElementById('settingRoundWater').value = storage.settings.roundWater || 'ceil1000';
-        document.getElementById('settingRoundRoomTotal').value = storage.settings.roundRoomTotal || 'ceil1000';
-      }
-      if (storage.bankInfo) {
-        document.getElementById('bankId').value = storage.bankInfo.bankId || '970436';
-        document.getElementById('bankAccountNo').value = storage.bankInfo.accountNo || '';
-        document.getElementById('bankAccountName').value = storage.bankInfo.accountName || '';
-        document.getElementById('bankTemplate').value = storage.bankInfo.template || 'compact2';
-      }
-      if (currentRole === 'admin') {
-        renderUsers(); renderHistory();
-        const curMonth = document.getElementById('selectedMonth').value;
-        // Reload theo logic thông minh
-        if (curMonth) {
-          if (storage.history[curMonth]) loadDataFromMonth(curMonth);
-          else onMonthChange();
-        }
-        updateMonthStatus(curMonth);
-      } else if (currentRole === 'user') {
-        renderUserBill();
-      }
-      lastSyncTime = new Date();
-      setCloudStatus('synced');
-      if (!silent) { hideLoading(); alert("Đã đồng bộ dữ liệu mới nhất!"); }
-    } else {
-      if (!silent) hideLoading();
-      setCloudStatus('synced', 'Trống');
-    }
-  } catch (err) {
-    if (!silent) hideLoading();
-    setCloudStatus('error');
-    if (!silent) alert("Không thể tải từ Drive:\n\n" + err.message);
-  }
-}
-
-function loadDataFromMonth(month) {
-  const data = storage.history[month];
-  if (!data) return;
-  document.getElementById('selectedMonth').value = data.month;
-  document.getElementById('totalElecCost').value = data.totalElecCost || '';
-  document.getElementById('totalWaterCost').value = data.totalWaterCost || '';
-  document.getElementById('internetCost').value = data.internetCost || '70.000';
-  currentRooms = JSON.parse(JSON.stringify(data.rooms));
-  renderTable();
-  calculate();
-  updateMonthStatus(month);
-}
-async function deleteHistory(month) {
-  if (currentRole !== 'admin') return;
-  if (confirm(`Xóa lịch sử ${formatMonthLong(month)}?`)) {
-    delete storage.history[month];
-    localStorage.setItem('app_dien_nuoc_data', JSON.stringify(storage));
-    renderHistory();
-    // Reload theo tháng hiện tại đang chọn
-    const curMonth = document.getElementById('selectedMonth').value;
-    if (curMonth === month) onMonthChange();
-    await saveAllToCloud(false);
-  }
-}
-
-/* ============ HISTORY ============ */
-function renderHistory() {
-  const container = document.getElementById('historyBody');
-  if (!container) return;
-  container.innerHTML = '';
-  const months = Object.keys(storage.history).sort().reverse();
-
-  if (months.length === 0) {
-    container.innerHTML = `
-      <div class="empty-state">
-        <div class="empty-icon"><svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
-        <div class="empty-title">Chưa có dữ liệu</div>
-        <div class="empty-sub">Bấm "Lưu lên Drive" ở trang chủ để lưu tháng đầu tiên.</div>
-      </div>`;
-    return;
-  }
-
-  months.forEach((m, i) => {
-    const item = storage.history[m];
-    const unitE = parsePrice(item.unitPriceElec);
-    const unitW = parsePrice(item.unitPriceWater);
-    const internet = parseNumber(item.internetCost || 0);
-
-    let roomRows = '';
-    (item.rooms || []).forEach(r => {
-      const eUsed = r.elecUsed !== undefined ? r.elecUsed : Math.max(0, (r.newElec||0) - (r.oldElec||0));
-      const wUsed = r.waterUsed !== undefined ? r.waterUsed : Math.max(0, (r.newWater||0) - (r.oldWater||0));
-      const elecCost = eUsed * unitE;
-      const waterCost = wUsed * unitW;
-      const total = parsePrice(r.roundedCost) || (elecCost + waterCost + internet);
-      const status = getStatus(r);
-      roomRows += `
-        <tr>
-          <td><strong>${r.name}</strong></td>
-          <td>${formatNumber(r.oldElec)}</td>
-          <td>${formatNumber(r.newElec)}</td>
-          <td class="cell-used">${formatNumber(eUsed)}</td>
-          <td class="cell-price">${formatNumber(elecCost)} đ</td>
-          <td>${formatNumber(r.oldWater)}</td>
-          <td>${formatNumber(r.newWater)}</td>
-          <td class="cell-used">${formatNumber(wUsed)}</td>
-          <td class="cell-price">${formatNumber(waterCost)} đ</td>
-          <td class="cell-price">${formatNumber(internet)} đ</td>
-          <td class="cell-total">${formatNumber(total)} đ</td>
-          <td><span class="status-badge ${status}" style="cursor:default">${STATUS_LABEL[status]}</span></td>
-        </tr>`;
-    });
-
-    const adminActions = currentRole === 'admin' ? `
-      <div class="month-actions" onclick="event.stopPropagation()">
-        <button class="fb-btn fb-btn-sm" onclick="loadDataFromMonth('${m}');switchAppTab('home')" title="Sửa">
-          <svg class="svg-icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-        </button>
-        <button class="fb-btn fb-btn-sm fb-btn-danger" onclick="deleteHistory('${m}')" title="Xóa">
-          <svg class="svg-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-        </button>
-      </div>` : '';
-
-    const card = document.createElement('div');
-    card.className = 'month-card';
-    card.innerHTML = `
-      <div class="month-header ${i === 0 ? 'open' : ''}" onclick="toggleMonthCard('${m}', this)">
-        <div class="month-header-left">
-          <div class="month-chev"><svg class="svg-icon" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
-          <div style="min-width:0;flex:1">
-            <div class="month-name">${formatMonthLong(m)}</div>
-            <div class="month-summary">
-              Điện: <strong>${item.sumElecUsed || '0 số'}</strong>
-              <span class="dot-sep"></span>
-              Nước: <strong>${item.sumWaterUsed || '0 khối'}</strong>
-              <span class="dot-sep"></span>
-              <strong>${(item.rooms || []).length}</strong> phòng
-            </div>
-          </div>
-        </div>
-        <div class="month-header-right">
-          <div class="month-total">${item.grandTotal || '0 đ'}</div>
-          ${adminActions}
-        </div>
+/* ===== DỰNG GIAO DIỆN ===== */
+function buildCalc(){
+  $('inRooms').innerHTML = ROOMS.map((n,i)=>`
+    <article class="card rc rin ux" id="ri${i}" style="margin-top:12px">
+      <div class="rin-h">
+        <span class="badge-n">${i+1}</span>
+        <span class="rc-t"><b>${n}</b><small id="ru${i}">Chưa nhập</small></span>
+        <span class="rc-a" id="rt${i}">—</span>
       </div>
-      <div class="month-detail ${i === 0 ? 'open' : ''}" id="month-detail-${m}">
-        <div class="fb-table-wrap">
-          <table class="fb-table">
-            <thead>
-              <tr>
-                <th rowspan="2">Phòng</th>
-                <th colspan="4">Điện</th>
-                <th colspan="4">Nước</th>
-                <th rowspan="2">Internet</th>
-                <th rowspan="2">Tổng</th>
-                <th rowspan="2">TT</th>
-              </tr>
-              <tr>
-                <th>Cũ</th><th>Mới</th><th>Dùng</th><th>Tiền</th>
-                <th>Cũ</th><th>Mới</th><th>Dùng</th><th>Tiền</th>
-              </tr>
-            </thead>
-            <tbody>${roomRows}</tbody>
-          </table>
-        </div>
-        <div class="month-detail-info">
-          Đơn giá điện: <strong>${item.unitPriceElec || '0 đ'}</strong>
-          <span class="dot-sep"></span>
-          Đơn giá nước: <strong>${item.unitPriceWater || '0 đ'}</strong>
-          <span class="dot-sep"></span>
-          Internet/phòng: <strong>${item.internetCost || '0'} đ</strong>
-        </div>
-      </div>`;
-    container.appendChild(card);
+      <div class="mrow"><div class="k"><i class="ico e">${ICON_E}</i>Điện</div>
+        <div class="fld"><label for="oe${i}">Số cũ</label><input class="inp" id="oe${i}" inputmode="numeric" autocomplete="off" enterkeyhint="next"></div>
+        <div class="fld"><label for="ne${i}">Số mới</label><input class="inp" id="ne${i}" inputmode="numeric" autocomplete="off" enterkeyhint="next"></div></div>
+      <div class="mrow"><div class="k"><i class="ico w">${ICON_W}</i>Nước</div>
+        <div class="fld"><label for="ow${i}">Số cũ</label><input class="inp" id="ow${i}" inputmode="numeric" autocomplete="off" enterkeyhint="next"></div>
+        <div class="fld"><label for="nw${i}">Số mới</label><input class="inp" id="nw${i}" inputmode="numeric" autocomplete="off" enterkeyhint="done"></div></div>
+      <div class="warnbox" id="warn${i}">Số mới nhỏ hơn số cũ, kiểm tra lại nhé.</div>
+      <div class="foot-u" id="rd${i}">Nhập số mới của điện và nước.</div>
+    </article>`).join('');
+  link('bE',()=>M.elecCost,n=>M.elecCost=n); link('bTE',()=>M.totE,n=>M.totE=n);
+  link('bW',()=>M.waterCost,n=>M.waterCost=n); link('bTW',()=>M.totW,n=>M.totW=n);
+  link('bN',()=>M.internet,n=>M.internet=n);
+  ROOMS.forEach((_,i)=>{
+    link('oe'+i,()=>M.r[i].oe,n=>M.r[i].oe=n); link('ow'+i,()=>M.r[i].ow,n=>M.r[i].ow=n);
+    link('ne'+i,()=>M.r[i].ne||0,(n,e)=>M.r[i].ne=e?null:n); link('nw'+i,()=>M.r[i].nw||0,(n,e)=>M.r[i].nw=e?null:n);
   });
-}
-
-function toggleMonthCard(month, headerEl) {
-  const detail = document.getElementById('month-detail-' + month);
-  if (!detail) return;
-  const isOpen = detail.classList.toggle('open');
-  headerEl.classList.toggle('open', isOpen);
-}
-
-/* ============ EXPORT ZALO ============ */
-function exportZaloBills() {
-  calculate();
-  const month = document.getElementById('selectedMonth').value;
-  const unitE = document.getElementById('valUnitPriceElec').innerText;
-  const unitW = document.getElementById('valUnitPriceWater').innerText;
-  const net = document.getElementById('internetCost').value;
-  const container = document.getElementById('zaloList');
-  container.innerHTML = '';
-  currentRooms.forEach((r, idx) => {
-    const e = Math.max(0, (r.newElec||0) - (r.oldElec||0));
-    const w = Math.max(0, (r.newWater||0) - (r.oldWater||0));
-    const finalCost = document.getElementById(`roundedTotal_${idx}`).innerText;
-    const msg = `THÔNG BÁO TIỀN PHÒNG - ${r.name.toUpperCase()} (${formatMonthLong(month)})
---------------------------------------
-Điện: (${formatNumber(r.oldElec)} → ${formatNumber(r.newElec)}) = ${formatNumber(e)} số × ${unitE}
-Nước: (${formatNumber(r.oldWater)} → ${formatNumber(r.newWater)}) = ${formatNumber(w)} khối × ${unitW}
-Internet: ${net} đ
---------------------------------------
-TỔNG PHẢI ĐÓNG: ${finalCost}
-(Mọi người kiểm tra và gửi theo STK giúp mình nhé!)`;
-    const div = document.createElement('div');
-    div.className = 'zalo-item';
-    div.innerHTML = `<pre>${msg}</pre>
-      <button class="fb-btn fb-btn-sm fb-btn-primary" onclick="navigator.clipboard.writeText(\`${msg.replace(/`/g,'\\`')}\`);alert('Đã chép!')">
-        <svg class="svg-icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        Sao chép
-      </button>`;
-    container.appendChild(div);
+  $('p1').addEventListener('keydown', e=>{       // Enter = nhảy sang ô còn trống kế tiếp
+    if (e.key !== 'Enter' || !e.target.matches('input.inp')) return;
+    e.preventDefault();
+    const all = [...$('p1').querySelectorAll('input.inp')], k = all.indexOf(e.target);
+    const nxt = all.slice(k+1).find(x=>!x.value) || all[k+1];
+    if (nxt) nxt.focus(); else e.target.blur();
   });
-  document.getElementById('zaloPreviewCard').style.display = 'block';
-  document.getElementById('zaloPreviewCard').scrollIntoView({ behavior:'smooth' });
+  $('p1').addEventListener('focusin', e=>{ if (e.target.matches('input.inp')) setTimeout(()=>e.target.select(),0); });
 }
-
-/* ============ USER BILL ============ */
-function renderUserBill() {
-  const content = document.getElementById('userBillContent');
-  if (!content) return;
-  const user = (storage.users || []).find(x => x.username === currentUsername);
-  if (!user) {
-    content.innerHTML = `<div class="fb-card empty-state"><div class="empty-icon"><svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div class="empty-title">Không tìm thấy tài khoản</div><div class="empty-sub">Vui lòng liên hệ chủ nhà.</div></div>`;
-    return;
-  }
-  const months = Object.keys(storage.history).sort().reverse();
-  if (months.length === 0) {
-    content.innerHTML = `<div class="fb-card empty-state"><div class="empty-icon"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div><div class="empty-title">Chưa có dữ liệu</div><div class="empty-sub">Chủ nhà chưa cập nhật chỉ số tháng này.</div></div>`;
-    return;
-  }
-  const month = months[0];
-  const data = storage.history[month];
-  const room = data.rooms.find(r => r.name === user.roomName);
-  if (!room) {
-    content.innerHTML = `<div class="fb-card empty-state"><div class="empty-icon"><svg class="svg-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><div class="empty-title">Không tìm thấy phòng "${user.roomName}"</div><div class="empty-sub">Vui lòng liên hệ chủ nhà.</div></div>`;
-    return;
-  }
-  const elecUsed = room.elecUsed !== undefined ? room.elecUsed : Math.max(0, (room.newElec||0) - (room.oldElec||0));
-  const waterUsed = room.waterUsed !== undefined ? room.waterUsed : Math.max(0, (room.newWater||0) - (room.oldWater||0));
-  const unitElec = parsePrice(data.unitPriceElec);
-  const unitWater = parsePrice(data.unitPriceWater);
-  const internet = parseNumber(data.internetCost || 0);
-  const elecCost = elecUsed * unitElec;
-  const waterCost = waterUsed * unitWater;
-  const totalNum = parsePrice(room.roundedCost) || (elecCost + waterCost + internet);
-  const status = getStatus(room);
-
-  let bannerHtml = '';
-  if (status === 'paid') {
-    bannerHtml = `
-      <div class="pay-banner paid">
-        <div class="pay-banner-icon"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
-        <div class="pay-banner-text">Đã thanh toán<small>Chủ nhà đã xác nhận nhận đủ tiền ${formatMonthLong(month)}.</small></div>
-      </div>`;
-  } else if (status === 'notified') {
-    bannerHtml = `
-      <div class="pay-banner notified">
-        <div class="pay-banner-icon"><svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
-        <div class="pay-banner-text">Chờ chủ nhà xác nhận<small>Bạn đã báo chuyển khoản. Chủ nhà sẽ xác nhận sớm.</small></div>
-        <button class="fb-btn fb-btn-sm" onclick="notifyPayment()">Báo lại</button>
-      </div>`;
-  } else {
-    bannerHtml = `
-      <div class="pay-banner unpaid">
-        <div class="pay-banner-icon"><svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
-        <div class="pay-banner-text">Chưa thanh toán<small>Sau khi chuyển khoản, bấm "Đã chuyển tiền" để báo chủ nhà.</small></div>
-        <button class="fb-btn fb-btn-primary" onclick="notifyPayment()">
-          <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-          Đã chuyển tiền
-        </button>
-      </div>`;
-  }
-
-  const bank = storage.bankInfo || {};
-  let qrHtml = '';
-  if (status !== 'paid' && bank.accountNo && bank.accountNo.length > 0 && totalNum > 0) {
-    const desc = `Thanh toan ${user.roomName} thang ${month}`;
-    const qrUrl = `https://img.vietqr.io/image/${bank.bankId}-${bank.accountNo}-${bank.template || 'compact2'}.png?amount=${totalNum}&addInfo=${encodeURIComponent(desc)}&accountName=${encodeURIComponent(bank.accountName || '')}`;
-    qrHtml = `
-      <div class="fb-card">
-        <div class="fb-card-header" style="justify-content:center">
-          <div class="fb-card-title" style="color:var(--blue)">
-            <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-            Quét QR để thanh toán
-          </div>
-        </div>
-        <div class="qr-container">
-          <img src="${qrUrl}" alt="QR thanh toán" loading="lazy">
-          <div class="qr-bank">${getBankName(bank.bankId)}</div>
-          <div class="qr-sub">STK: <strong style="color:var(--text)">${bank.accountNo}</strong></div>
-          <div class="qr-sub">Chủ TK: <strong style="color:var(--text)">${bank.accountName || ''}</strong></div>
-          <div class="qr-sub" style="margin-top:10px">Nội dung: <em>${desc}</em></div>
-          <div class="qr-amount-pill">${formatNumber(totalNum)} đ</div>
-        </div>
-      </div>`;
-  } else if (status !== 'paid' && !bank.accountNo) {
-    qrHtml = `<div class="fb-card empty-state"><div class="empty-icon"><svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></div><div class="empty-title">Chưa có thông tin thanh toán</div><div class="empty-sub">Chủ nhà chưa cấu hình tài khoản ngân hàng.</div></div>`;
-  }
-
-  const totalBlock = status === 'paid' ? '' : `
-    <div class="bill-total">
-      <span class="bill-total-label">Tổng phải đóng</span>
-      <span class="bill-total-value">${formatNumber(totalNum)} đ</span>
-    </div>`;
-
-  content.innerHTML = `
-    <div class="bill-pc-layout">
-      <div class="bill-pc-main">
-        <div class="bill-hero">
-          <div class="bill-hero-avatar"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
-          <div class="bill-hero-name">${user.roomName}</div>
-          <div class="bill-hero-sub">${user.displayName || user.username}<span class="dot-sep"></span>${formatMonthLong(month)}</div>
-        </div>
-        ${bannerHtml}
-        <div class="fb-card">
-          <div class="fb-card-header">
-            <div class="fb-card-title">
-              <svg class="svg-icon svg-icon-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-              Chi tiết hóa đơn
-            </div>
-          </div>
-          <div class="fb-card-body">
-            <div class="bill-line">
-              <div class="bill-line-left">
-                <div class="bill-line-icon"><svg class="svg-icon" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
-                <div>
-                  <div class="bill-line-name">Tiền điện</div>
-                  <div class="bill-line-detail">${formatNumber(elecUsed)} kWh × ${formatNumber(unitElec)} đ</div>
-                </div>
-              </div>
-              <div class="bill-line-amount">${formatNumber(elecCost)} đ</div>
-            </div>
-            <div class="bill-line">
-              <div class="bill-line-left">
-                <div class="bill-line-icon"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></div>
-                <div>
-                  <div class="bill-line-name">Tiền nước</div>
-                  <div class="bill-line-detail">${formatNumber(waterUsed)} m³ × ${formatNumber(unitWater)} đ</div>
-                </div>
-              </div>
-              <div class="bill-line-amount">${formatNumber(waterCost)} đ</div>
-            </div>
-            <div class="bill-line">
-              <div class="bill-line-left">
-                <div class="bill-line-icon"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div>
-                <div>
-                  <div class="bill-line-name">Internet</div>
-                  <div class="bill-line-detail">Phí cố định hàng tháng</div>
-                </div>
-              </div>
-              <div class="bill-line-amount">${formatNumber(internet)} đ</div>
-            </div>
-            ${totalBlock}
-          </div>
-        </div>
+function buildPay(){
+  $('payRooms').innerHTML = ROOMS.map((n,i)=>`
+    <article class="card rc ux" id="pc${i}" style="margin-top:12px">
+      <div class="rin-h">
+        <span class="badge-n">${i+1}</span>
+        <span class="rc-t"><b>${n}</b><small id="ps${i}">Chưa đóng</small></span>
+        <span class="rc-a" id="pa${i}">—</span>
       </div>
-      <div class="bill-pc-side">${qrHtml}</div>
-    </div>`;
+      <div class="pay-act">
+        <button class="btn primary" type="button" data-qr="${i}">${ICON_QR}Hiện mã QR</button>
+        <div class="u008" id="cp${i}"><button class="u008-btn" type="button" aria-label="Sao chép tin nhắn ${n}" data-cp="${i}">${ICON_CP}</button><span class="u008-tip" role="status"></span></div>
+      </div>
+      <div class="rc-f2">
+        <label class="u433-row" id="pr${i}"><input class="u433-in" type="checkbox" role="switch" id="pd${i}"><span class="u433-sw" aria-hidden="true"></span><span class="lbl">Đã đóng</span></label>
+      </div>
+    </article>`).join('');
+  ROOMS.forEach((_,i)=>{
+    const row=$('pr'+i), cb=$('pd'+i);
+    row.addEventListener('pointerdown', e=>{ if (e.button===0) row.classList.add('is-press'); });
+    ['pointerup','pointerleave','pointercancel'].forEach(t=>row.addEventListener(t,()=>row.classList.remove('is-press')));
+    cb.addEventListener('keydown', e=>{ if (e.key===' ') row.classList.add('is-press'); });
+    cb.addEventListener('keyup', ()=>row.classList.remove('is-press'));
+    cb.addEventListener('change', ()=>setPaid(i, cb.checked));
+  });
+  document.querySelectorAll('[data-qr]').forEach(b=>b.addEventListener('click',()=>openQR(+b.dataset.qr)));
+  document.querySelectorAll('[data-cp]').forEach(b=>b.addEventListener('click',()=>copyBill(+b.dataset.cp, 'cp'+b.dataset.cp)));
 }
 
-/* ============ NOTIFY ============ */
-async function notifyPayment() {
-  if (currentRole !== 'user') return;
-  const user = (storage.users || []).find(x => x.username === currentUsername);
-  if (!user) return;
-  const months = Object.keys(storage.history).sort().reverse();
-  if (months.length === 0) return;
-  const month = months[0];
-  const data = storage.history[month];
-  const room = data.rooms.find(r => r.name === user.roomName);
-  if (!room) return;
-  const cur = getStatus(room);
-  if (cur === 'paid') { alert('Hóa đơn này đã được xác nhận.'); return; }
-  if (cur === 'notified') {
-    if (!confirm('Bạn đã báo chuyển khoản trước đó. Báo lại?')) return;
-  } else {
-    if (!confirm('Xác nhận bạn đã chuyển khoản đủ số tiền?')) return;
-  }
-  try {
-    const cloudData = await fetchCloud();
-    if (cloudData && cloudData.history && cloudData.history[month]) {
-      const cloudRoom = cloudData.history[month].rooms.find(r => r.name === user.roomName);
-      if (cloudRoom) {
-        cloudRoom.paymentStatus = 'notified';
-        cloudRoom.notifiedAt = new Date().toISOString();
-      }
-      storage.history[month] = cloudData.history[month];
-      localStorage.setItem('app_dien_nuoc_data', JSON.stringify(storage));
-      showLoading("Đang gửi thông báo...");
-      await postViaIframe(cloudData);
-      hideLoading();
-      setCloudStatus('synced');
-      renderUserBill();
-      alert('✅ Đã báo chủ nhà.');
-      return;
-    }
-  } catch (e) { console.warn('Sync failed:', e.message); }
-  room.paymentStatus = 'notified';
-  room.notifiedAt = new Date().toISOString();
-  localStorage.setItem('app_dien_nuoc_data', JSON.stringify(storage));
-  showLoading("Đang gửi thông báo...");
-  await postViaIframe(storage);
-  hideLoading();
-  setCloudStatus('synced');
-  renderUserBill();
-  alert('✅ Đã báo chủ nhà.');
+/* ===== HIỂN THỊ ===== */
+const D = v => S.ready ? fmt(v)+' đ' : '—';
+function render(){
+  const s = S;
+  $('bTE').placeholder = fmt(s.sE); $('bTW').placeholder = fmt(s.sW);
+  const miss = 'Còn thiếu: ' + s.miss.join(', ') + '.';
+  $('hint').textContent = s.ready ? '' : (M.elecCost || M.waterCost || s.rooms.some(r=>r.any) ? miss : 'Chưa có số liệu. Vào mục "Tính tiền" để nhập.');
+  $('hint2').textContent = s.ready ? '' : miss;
+  $('goPay').disabled = !s.ready;
+  $('payEmpty').style.display = s.ready ? 'none' : ''; $('payBody').style.display = s.ready ? '' : 'none';
+  $('payEmptyWhy').textContent = s.ready ? '' : miss;
+  $('uElec').textContent = M.elecCost && s.sE ? fmt(s.uE)+' đ' : '—'; $('uWater').textContent = M.waterCost && s.sW ? fmt(s.uW)+' đ' : '—';
+  const paidSum = s.rooms.reduce((a,r,i)=>a+(paid[i]?r.total:0),0), due = s.grand - paidSum;
+  [['paidSum','dueSum','progBar'],['paidSum2','dueSum2','progBar2']].forEach(([a,b,c])=>{
+    $(a).textContent = s.ready ? fmt(paidSum)+' đ' : '—'; $(b).textContent = s.ready ? fmt(due)+' đ' : '—';
+    $(c).style.width = s.ready && s.grand ? (paidSum/s.grand*100)+'%' : '0%';
+  });
+  rollDigits(s.ready ? fmt(s.grand)+' đ' : '—');
+  $('ovRooms').innerHTML = s.rooms.map((r,i)=>`<div class="ovr"><div class="d1"><b>${r.name}</b><small>${r.elecUsed} số điện · ${r.waterUsed} khối nước</small></div>
+    <span class="amt">${D(r.total)}</span><span class="pill ${!s.ready?'':paid[i]?'ok':'warn'}">${!s.ready?'Chưa tính':paid[i]?'Đã đóng':'Chưa đóng'}</span></div>`).join('');
+  s.rooms.forEach((r,i)=>{
+    $('warn'+i).classList.toggle('on', r.neg);
+    $('ru'+i).textContent = r.any ? `Dùng ${r.elecUsed} số điện · ${r.waterUsed} khối nước` : 'Chưa nhập';
+    $('rt'+i).textContent = D(r.total);
+    $('rd'+i).textContent = s.ready ? `Điện ${fmt(r.elecCost)} đ + Nước ${fmt(r.waterCost)} đ + Internet ${fmt(M.internet)} đ`
+      : (r.ok ? 'Đã đủ số, còn chờ hóa đơn tổng ở trên.' : 'Nhập số mới của điện và nước.');
+    $('pc'+i).classList.toggle('is-paid', s.ready && paid[i]);
+    $('pa'+i).textContent = D(r.total);
+    $('ps'+i).textContent = s.ready && paid[i] ? 'Đã đóng · ' + (paidAt[i] ? viDate(paidAt[i]).replace(/^[^,]+, /,'') : '') : 'Chưa đóng';
+    $('pd'+i).checked = paid[i]; $('pd'+i).disabled = !s.ready;
+  });
+  renderDebts();
 }
 
-/* ============ BOOT ============ */
-(function boot() {
-  const role = sessionStorage.getItem('current_role');
-  const user = sessionStorage.getItem('current_user');
-  if (role && user) {
-    currentRole = role;
-    currentUsername = user;
-    document.getElementById('lockScreen').style.display = 'none';
-    applyRolePermissions();
-    initAppData();
-    syncFromCloud(true);
-    return;
+/* ===== ĐÃ ĐÓNG / SAO CHÉP ===== */
+function setPaid(i, v){
+  paid[i] = v; paidAt[i] = v ? new Date().toISOString() : null;
+  render(); autosave();
+}
+function copyBill(i, rootId){
+  if (!S.ready) return toast('Nhập đủ hóa đơn và số công tơ trước đã', true);
+  const r=S.rooms[i];
+  const t=`${r.name} - Tiền điện nước ${monthLabel(curMonth).toLowerCase()}\n`+
+    `Điện: ${r.elecUsed} số × ${fmt(S.uE)} = ${fmt(r.elecCost)}đ\n`+
+    `Nước: ${r.waterUsed} khối × ${fmt(S.uW)} = ${fmt(r.waterCost)}đ\n`+
+    `Internet: ${fmt(M.internet)}đ\nTổng: ${fmt(r.total)}đ`;
+  const done = () => {
+    const root = $(rootId), tip = root.querySelector('.u008-tip');
+    clearTimeout(root._t); root.classList.remove('is-copied'); void root.offsetWidth;
+    root.classList.add('is-copied'); tip.textContent = 'Đã sao chép';
+    root._t = setTimeout(()=>{ root.classList.remove('is-copied'); tip.textContent=''; }, 1800);
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, ()=>prompt('Sao chép tin nhắn:',t));
+  else { try{ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }catch(e){ prompt('Sao chép tin nhắn:',t); } }
+}
+
+/* ===== MÃ QR TỪNG PHÒNG ===== */
+const qrContent = i => noTone(`${ROOMS[i]} thang ${+curMonth.split('-')[1]}`);
+function openQR(i){
+  if (!S.ready) return toast('Nhập đủ hóa đơn và số công tơ trước đã', true);
+  const b = getBank(), r = S.rooms[i], content = qrContent(i);
+  cur = 'qr';
+  if (!b){
+    sheet.open(`<div class="sh-head"><h2 class="l">${esc(r.name)}</h2><button class="ib" id="shX" aria-label="Đóng">${ICON_X}</button></div>
+      <div class="blank"><p>${fmt(r.total)} đ</p><small>Chưa có tài khoản nhận tiền để tạo mã QR.</small><button class="btn primary" type="button" id="addBank">Thêm tài khoản</button></div>`);
+    $('shX').onclick = sheet.close; $('addBank').onclick = ()=>bankForm(()=>openQR(i)); return;
   }
-  const r = getRememberedLogin();
-  if (r) {
-    document.getElementById('loginUser').value = r.username;
-    document.getElementById('loginPass').value = r.password;
-    document.getElementById('rememberMe').checked = true;
-    setTimeout(() => handleLogin(true), 150);
-  }
+  const url = `https://img.vietqr.io/image/${encodeURIComponent(b.bankId)}-${encodeURIComponent(b.accountNo)}-${encodeURIComponent(b.template||'compact')}.png`+
+    `?amount=${r.total}&addInfo=${encodeURIComponent(content)}&accountName=${encodeURIComponent(b.accountName||'')}`;
+  sheet.open(`<div class="sh-head">
+      <button class="ib" id="qPrev" aria-label="Phòng trước" ${i===0?'disabled':''}>${ICON_L}</button>
+      <h2>${esc(r.name)}<small>${esc(monthLabel(curMonth))}</small></h2>
+      <button class="ib" id="qNext" aria-label="Phòng sau" ${i===ROOMS.length-1?'disabled':''}>${ICON_R}</button>
+      <button class="ib" id="shX" aria-label="Đóng">${ICON_X}</button></div>
+    <div class="qrbox" id="qrBox"><img src="${esc(url)}" alt="Mã QR chuyển khoản ${esc(r.name)}"><div class="qr-fail">Không tải được mã QR.<br>Kiểm tra mạng rồi mở lại nhé.</div></div>
+    <div class="qr-amt">${fmt(r.total)} đ</div>
+    <div class="lines">
+      <div class="line"><span>Ngân hàng</span><b>${esc(bankName(b.bankId))}</b></div>
+      <div class="line"><span>Số tài khoản</span><b>${esc(b.accountNo)}</b></div>
+      <div class="line"><span>Chủ tài khoản</span><b>${esc(b.accountName||'')}</b></div>
+      <div class="line"><span>Nội dung</span><b>${esc(content)}</b></div>
+    </div>
+    <div class="row2"><button class="btn primary" type="button" id="qPaid">${paid[i]?'Bỏ đánh dấu đã đóng':'Đã nhận tiền'}</button></div>`);
+  $('qrBox').querySelector('img').addEventListener('error', ()=>$('qrBox').classList.add('bad'));
+  $('shX').onclick = sheet.close; $('qPrev').onclick = ()=>openQR(i-1); $('qNext').onclick = ()=>openQR(i+1);
+  $('qPaid').onclick = ()=>{ setPaid(i, !paid[i]); sheet.close(); toast(paid[i] ? `Đã ghi nhận ${ROOMS[i]} đóng tiền` : `Đã bỏ đánh dấu ${ROOMS[i]}`); };
+}
+
+/* ===== CÔNG NỢ THÁNG TRƯỚC ===== */
+function debtItems(){
+  const h = history(), items = [];
+  Object.keys(h).filter(m=>m!==curMonth).sort().reverse().forEach(m=>{
+    (h[m].rooms||[]).forEach(r=>{ const amt = num(r.roundedCost); if (amt > 0 && r.paymentStatus !== 'paid') items.push({m, name:r.name, amt}); });
+  });
+  return items;
+}
+function renderDebts(){
+  const items = debtItems(), total = items.reduce((a,x)=>a+x.amt,0);
+  $('debts').innerHTML = items.length
+    ? `<div class="chip-row"><span class="pill warn">Tổng nợ cũ ${fmt(total)} đ</span></div>` +
+      items.map((x,k)=>`<div class="debt"><div class="d1"><b>${esc(x.name)}</b><small>${monthLabel(x.m)}</small></div><span class="amt">${fmt(x.amt)} đ</span>
+        <button class="btn" type="button" data-debt="${k}">Đã thu</button></div>`).join('')
+    : `<div class="empty"><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg>Không còn công nợ tháng trước</div>`;
+  $('debts').querySelectorAll('[data-debt]').forEach(b=>b.addEventListener('click',()=>{
+    const x = items[+b.dataset.debt];
+    const rec = JSON.parse(JSON.stringify(history()[x.m] || {})), r = (rec.rooms||[]).find(y=>y.name===x.name); if (!r) return;
+    r.paymentStatus = 'paid'; r.paidAt = new Date().toISOString(); persist(x.m, rec);
+    toast(`Đã thu ${x.name} · ${monthLabel(x.m)}`); renderDebts();
+  }));
+}
+
+/* ===== PHẦN CHỦ NHÀ (ẩn – chạm vào biểu tượng tia chớp 5 lần liên tiếp) ===== */
+function openOwner(){
+  cur = 'owner';
+  const b = getBank();
+  sheet.open(`<div class="sh-head"><h2 class="l">Chủ nhà<small>${esc(monthLabel(curMonth))}</small></h2><button class="ib" id="shX" aria-label="Đóng">${ICON_X}</button></div>
+    <div class="fld"><label for="oN">Tiền internet thực trả (cả tháng)</label><div class="inp-unit" data-u="đ"><input class="inp" id="oN" inputmode="numeric" autocomplete="off"></div></div>
+    <div class="margin"><span>Thu về − hóa đơn điện, nước, internet</span><b id="oM">—</b></div>
+    <div class="lines" style="margin-top:12px"><div class="line"><span>Tài khoản nhận tiền</span><b>${b ? esc(bankName(b.bankId)+' · '+b.accountNo) : 'Chưa có'}</b></div></div>
+    <div class="row2"><button class="btn" type="button" id="oBank">Sửa tài khoản</button><button class="btn primary" type="button" id="shDone">Xong</button></div>`);
+  bindNum('oN',()=>M.netReal,n=>M.netReal=n);
+  $('shX').onclick = $('shDone').onclick = sheet.close;
+  $('oBank').onclick = ()=>bankForm(openOwner);
+  const upd = ()=>{ $('oM').textContent = S.ready ? (S.margin>=0?'+':'−') + fmt(Math.abs(S.margin)) + ' đ' : '—'; };
+  $('oN').addEventListener('input', upd); upd();
+}
+let taps = [];
+$('logo').addEventListener('click', ()=>{
+  const now = Date.now(); taps = taps.filter(t=>now-t < 2500); taps.push(now);
+  if (taps.length >= 5){ taps = []; openOwner(); }
+});
+
+/* ===== KHỞI ĐỘNG ===== */
+let main;
+(async()=>{
+  buildCalc(); buildPay();
+  const panes = [$('p0'),$('p1'),$('p2')];
+  main = jelly($('mainTabs'), (i,d)=>{
+    panes.forEach((p,k)=>{ p.classList.toggle('on', k===i); if (k===i) p.style.setProperty('--d', d); });
+    if (i===0){ shown = ''; rollDigits(S.ready ? fmt(S.grand)+' đ' : '—'); }
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+  main.snap(0);
+  const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-1);
+  curMonth=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  $('mPrev').addEventListener('click',()=>stepMonth(-1)); $('mNext').addEventListener('click',()=>stepMonth(1));
+  $('goPay').addEventListener('click',()=>main.select(2)); $('goInput').addEventListener('click',()=>main.select(1));
+  window.addEventListener('resize',()=>main.snap(main.cur));
+  $('gear').addEventListener('click',()=>bankForm());
+  loadMonth();
+  const touched = () => !!(M.elecCost || M.waterCost || M.r.some(x=>x.ne!=null || x.nw!=null));
+  await loadCloud();
+  if (!touched() && !sheet.isOpen) loadMonth(); else render();
 })();
 </script>
 </body>
